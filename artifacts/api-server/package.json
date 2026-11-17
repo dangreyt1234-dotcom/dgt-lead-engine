@@ -9,7 +9,8 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test src/tests/*.test.ts",
-    "source:import": "tsx src/cli/import-source-data.ts"
+    "source:import": "tsx src/cli/import-source-data.ts",
+    "auth:set-password": "tsx src/cli/set-password.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.90",

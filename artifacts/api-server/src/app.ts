@@ -7,6 +7,8 @@ import { publishableKeyFromHost } from "@clerk/shared/keys";
 import { rateLimit } from "express-rate-limit";
 import pinoHttp from "pino-http";
 import router from "./routes";
+import authRouter, { localSession } from "./routes/auth";
+import { authProvider } from "./lib/auth";
 import { logger } from "./lib/logger";
 import { CLERK_PROXY_PATH, clerkProxyMiddleware, getClerkProxyHost } from "./middlewares/clerkProxyMiddleware";
 import { protectWrites, trustedProxySetting } from "./middlewares/security";
@@ -58,7 +60,8 @@ if (process.env.NODE_ENV === "production" && process.env.SERVE_WEB === "true") {
     },
   }));
 }
-app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+const provider = authProvider();
+if (provider === "clerk") app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 app.use("/api", rateLimit({
   windowMs: 60000,
   limit: 300,
@@ -68,10 +71,15 @@ app.use("/api", rateLimit({
   message: { error: "Too many requests. Wait a minute before retrying." },
 }));
 app.use(express.json({ limit: "1200kb" }));
-app.use(clerkMiddleware(req => ({
-  publishableKey: publishableKeyFromHost(getClerkProxyHost(req) ?? "", process.env.CLERK_PUBLISHABLE_KEY),
-})));
+if (provider === "clerk") {
+  app.use(clerkMiddleware(req => ({
+    publishableKey: publishableKeyFromHost(getClerkProxyHost(req) ?? "", process.env.CLERK_PUBLISHABLE_KEY),
+  })));
+} else {
+  app.use("/api", ...localSession);
+}
 app.use("/api", protectWrites);
+if (provider === "local") app.use("/api", authRouter);
 app.use("/api", router);
 app.use("/api", (_req, res) => { res.status(404).json({ error: "API route not found. Live sending and billing are not available." }); });
 // Generic/VPS production serving: nginx may serve the same public directory instead.

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, useClerk } from "@clerk/react";
+import { LocalAuthProvider, LocalCredentialsForm, Show, authMode } from "@/auth";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
@@ -33,7 +34,7 @@ function stripBase(path: string): string {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || "/" : path;
 }
 
-if (!clerkPubKey) {
+if (authMode === "clerk" && !clerkPubKey) {
   throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
 }
 
@@ -100,10 +101,12 @@ function AuthFrame({ children }: { children: ReactNode }) {
 }
 
 function SignInPage() {
+  if (authMode === "local") return <AuthFrame><LocalCredentialsForm mode="sign-in" /></AuthFrame>;
   return <AuthFrame><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></AuthFrame>;
 }
 
 function SignUpPage() {
+  if (authMode === "local") return <AuthFrame><LocalCredentialsForm mode="sign-up" /></AuthFrame>;
   return <AuthFrame><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></AuthFrame>;
 }
 
@@ -151,14 +154,48 @@ const PCampaigns = Protected(Campaigns);
 const PSettings = Protected(Settings);
 const PMigration = Protected(Migration);
 
-function ClerkProviderWithRoutes() {
-  const [location, setLocation] = useLocation();
+function usePageMeta() {
+  const [location] = useLocation();
   useEffect(() => {
     const page = location.split("/")[1];
     const labels: Record<string, string> = { dashboard: "Dashboard", business: "Business profile", leads: "Find leads", review: "Review queue", campaigns: "Campaign drafts", settings: "Workspace settings", migration: "Legacy import", "sign-in": "Sign in", "sign-up": "Create account" };
     document.title = labels[page] ? `${labels[page]} · DGT Lead Engine` : "DGT Lead Engine · Evidence-led prospect research";
     document.querySelector('meta[name="robots"]')?.setAttribute("content", !page ? "index, follow" : "noindex, nofollow");
   }, [location]);
+}
+
+function AppRoutes() {
+  usePageMeta();
+  return (
+    <TooltipProvider>
+      <Switch>
+        <Route path="/" component={HomeRedirect} />
+        <Route path="/sign-in/*?" component={SignInPage} />
+        <Route path="/sign-up/*?" component={SignUpPage} />
+        <Route path="/dashboard" component={PDashboard} />
+        <Route path="/business" component={PBusiness} />
+        <Route path="/leads" component={PLeads} />
+        <Route path="/review" component={PReview} />
+        <Route path="/campaigns" component={PCampaigns} />
+        <Route path="/settings" component={PSettings} />
+        <Route path="/migration" component={PMigration} />
+        <Route component={NotFound} />
+      </Switch>
+      <Toaster />
+    </TooltipProvider>
+  );
+}
+
+function LocalAuthApp() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <LocalAuthProvider><AppRoutes /></LocalAuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
   return (
     <ClerkProvider
       publishableKey={clerkPubKey}
@@ -175,22 +212,7 @@ function ClerkProviderWithRoutes() {
     >
       <QueryClientProvider client={queryClient}>
         <ClerkQueryClientCacheInvalidator />
-        <TooltipProvider>
-          <Switch>
-            <Route path="/" component={HomeRedirect} />
-            <Route path="/sign-in/*?" component={SignInPage} />
-            <Route path="/sign-up/*?" component={SignUpPage} />
-            <Route path="/dashboard" component={PDashboard} />
-            <Route path="/business" component={PBusiness} />
-            <Route path="/leads" component={PLeads} />
-            <Route path="/review" component={PReview} />
-            <Route path="/campaigns" component={PCampaigns} />
-            <Route path="/settings" component={PSettings} />
-            <Route path="/migration" component={PMigration} />
-            <Route component={NotFound} />
-          </Switch>
-          <Toaster />
-        </TooltipProvider>
+        <AppRoutes />
       </QueryClientProvider>
     </ClerkProvider>
   );
@@ -199,7 +221,7 @@ function ClerkProviderWithRoutes() {
 function App() {
   return (
     <WouterRouter base={basePath}>
-      <ClerkProviderWithRoutes />
+      {authMode === "local" ? <LocalAuthApp /> : <ClerkProviderWithRoutes />}
     </WouterRouter>
   );
 }

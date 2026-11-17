@@ -1,13 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { useClerk, useUser } from "@clerk/react";
+import { useCurrentUser, useSignOut } from "@/auth";
 import { Building2, ClipboardCheck, Database, FileStack, LayoutGrid, LogOut, Mail, Menu, Settings as SettingsIcon } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Wordmark } from "./logo";
 import { useWorkspace } from "@/lib/api";
 import { cn } from "@/lib/utils";
-
-const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
@@ -42,10 +40,9 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function UserBlock() {
-  const { user } = useUser();
-  const { signOut } = useClerk();
+  const { name } = useCurrentUser();
+  const signOut = useSignOut();
   const { ws, role } = useWorkspace();
-  const name = user?.fullName || user?.primaryEmailAddress?.emailAddress || "Signed in";
   const initials = name.split(/[\s@]/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
   return (
     <div className="border-t border-sidebar-border pt-3">
@@ -53,7 +50,7 @@ function UserBlock() {
       <div className="flex items-center gap-2 px-1">
         <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">{initials || "U"}</div>
         <p className="flex-1 truncate text-xs text-sidebar-foreground/90" data-testid="text-user">{name}</p>
-        <button type="button" aria-label="Sign out" data-testid="button-signout" onClick={() => signOut({ redirectUrl: basePath || "/" })}
+        <button type="button" aria-label="Sign out" data-testid="button-signout" onClick={signOut}
           className="rounded-md p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"><LogOut className="h-4 w-4" /></button>
       </div>
     </div>

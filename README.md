@@ -72,6 +72,18 @@ This prototype uses Clerk, provisioned through Replit, rather than insecure home
 
 For an external owner-controlled Clerk instance set its normal `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY` and public `VITE_CLERK_PUBLISHABLE_KEY`; configure the new domain and callback URLs with Clerk. Set `AUTH_FRONTEND_ORIGIN` to that instance's exact HTTPS frontend API origin so the generic host's Content-Security-Policy permits the SDK. Leave `VITE_CLERK_PROXY_URL` empty for standard Clerk DNS/domain setup. The included `/api/__clerk` proxy is the current managed setup's compatibility layer, not a required business dependency. Rebuild the frontend when public Clerk configuration changes.
 
+### Self-hosted login (no outside company)
+
+Set `AUTH_PROVIDER=local` and `VITE_AUTH_PROVIDER=local`, then apply `migrations/004_local_auth.sql` after migrations 001-003. Accounts are email + password stored in your PostgreSQL: passwords are kept only as salted scrypt hashes, sessions are random tokens stored hashed, delivered in an HttpOnly SameSite=Lax cookie (Secure when served over HTTPS) that lasts 14 days, and sign-in/sign-up are rate-limited per address and per email. Cross-site writes are refused by the existing Origin check. Each account gets its own isolated workspace. Set `ALLOW_SIGNUP=false` to close registration after you have created your accounts.
+
+There is no emailed password reset (nothing here sends email). The owner resets a password on the server:
+
+```sh
+DGT_NEW_PASSWORD='a-new-long-password' pnpm --filter @workspace/api-server run auth:set-password -- --email=person@example.com
+```
+
+Local accounts are separate from Clerk accounts: switching between them creates new empty workspaces; it does not move existing workspaces. Two-factor login, Google sign-in and emailed verification are not included.
+
 ## Run locally without Replit
 
 Requirements: Node 24, pnpm 10.26.1, PostgreSQL 15+ and a configured owner-controlled Clerk development instance. Standard PostgreSQL can be local or hosted anywhere via `DATABASE_URL`.

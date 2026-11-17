@@ -1,5 +1,5 @@
 import { Router, type RequestHandler } from "express";
-import { getAuth } from "@clerk/express";
+import { subjectOf } from "../lib/auth";
 import { rateLimit } from "express-rate-limit";
 import { randomUUID, randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -26,7 +26,7 @@ import { rateLimitStore, workspaceRateLimitKey } from "../lib/rateLimit";
 
 const router = Router();
 router.use((req, res, next) => {
-  if (!getAuth(req).userId) { res.status(401).json({ error: "Sign in to access your private workspace." }); return; }
+  if (!subjectOf(req)) { res.status(401).json({ error: "Sign in to access your private workspace." }); return; }
   res.setHeader("Cache-Control", "no-store");
   next();
 });
@@ -36,7 +36,7 @@ router.use(rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   store: rateLimitStore("workspace-user"),
-  keyGenerator: req => workspaceRateLimitKey(getAuth(req).userId!),
+  keyGenerator: req => workspaceRateLimitKey(subjectOf(req)!),
   message: { error: "Too many requests. Wait one minute and try again." },
 }));
 const run = (permission: Permission, fn: (ctx: Context, req: Parameters<RequestHandler>[0], res: Parameters<RequestHandler>[1]) => Promise<void> | void): RequestHandler =>
@@ -54,7 +54,7 @@ const run = (permission: Permission, fn: (ctx: Context, req: Parameters<RequestH
         return typeof value === "function" ? value.bind(target) : value;
       },
     });
-    await inWorkspace(getAuth(req).userId!, permission, ctx => fn(ctx, req, deferred));
+    await inWorkspace(subjectOf(req)!, permission, ctx => fn(ctx, req, deferred));
     res.status(status);
     if (responseKind === "json") res.json(payload); else res.send(payload);
   };

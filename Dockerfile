@@ -7,6 +7,8 @@ RUN pnpm install --frozen-lockfile
 # Publishable key is public build configuration; NEVER pass a secret key as a build arg.
 ARG VITE_CLERK_PUBLISHABLE_KEY
 ARG VITE_CLERK_PROXY_URL=""
+ARG VITE_AUTH_PROVIDER=local
+ENV VITE_AUTH_PROVIDER=$VITE_AUTH_PROVIDER
 ENV VITE_CLERK_PUBLISHABLE_KEY=$VITE_CLERK_PUBLISHABLE_KEY
 ENV VITE_CLERK_PROXY_URL=$VITE_CLERK_PROXY_URL
 RUN pnpm run typecheck:libs && pnpm --filter @workspace/api-server run build
