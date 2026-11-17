@@ -1,0 +1,620 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 1.0.0
+  description: DGT Lead Engine tenant-scoped API
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthStatus' }
+  /workspace:
+    get:
+      operationId: getWorkspace
+      responses:
+        '200':
+          description: Current authenticated workspace, provisioned on first access
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkspaceState' }
+    delete:
+      operationId: deleteWorkspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfirmationInput' }
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /profile:
+    put:
+      operationId: saveProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Profile' }
+      responses:
+        '200':
+          description: Saved profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+  /profile/analyse:
+    post:
+      operationId: analyseBusiness
+      responses:
+        '200':
+          description: Deterministic suggestions based on saved company description, services and ICP, not a website crawl
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Analysis' }
+  /targets:
+    put:
+      operationId: saveTargets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Analysis' }
+      responses:
+        '200':
+          description: Confirmed targeting
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Analysis' }
+  /leads:
+    post:
+      operationId: createLead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LeadInput' }
+      responses:
+        '201':
+          description: Lead created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lead' }
+  /leads/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    patch:
+      operationId: updateLead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LeadUpdate' }
+      responses:
+        '200':
+          description: Updated lead
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lead' }
+    delete:
+      operationId: deleteLead
+      responses:
+        '200':
+          description: Deleted lead
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /imports:
+    post:
+      operationId: importLeads
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ImportInput' }
+      responses:
+        '200':
+          description: Dry run or confirmed import; same CSV must be resubmitted with dryRun false and confirmation IMPORT
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportResult' }
+  /sources/status:
+    get:
+      operationId: getSourceStatuses
+      responses:
+        '200':
+          description: Public dataset availability, license and current snapshot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceStatusesResponse' }
+  /sources/search:
+    post:
+      operationId: searchPublicSources
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SourceSearchInput' }
+      responses:
+        '200':
+          description: Target-matched candidates and separate Census market context
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceSearchResponse' }
+  /sources/import:
+    post:
+      operationId: importSourceLead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SourceLeadImportInput' }
+      responses:
+        '201':
+          description: Selected public-source company copied to the authenticated workspace review queue
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lead' }
+  /campaigns:
+    post:
+      operationId: saveCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignInput' }
+      responses:
+        '201':
+          description: Draft saved, never sends email
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Campaign' }
+  /campaigns/{id}/preview:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: previewCampaign
+      responses:
+        '200':
+          description: Preview and eligibility without sending
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignPreview' }
+  /campaigns/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: deleteCampaign
+      responses:
+        '200':
+          description: Draft deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /campaigns/{id}/activity:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: recordCampaignActivity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignActivityInput' }
+      responses:
+        '200':
+          description: User-reported external sending activity only, never triggers a send
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Campaign' }
+  /suppressions:
+    post:
+      operationId: addSuppression
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SuppressionInput' }
+      responses:
+        '201':
+          description: Email suppressed permanently until lawful repermission process is implemented
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /settings:
+    put:
+      operationId: saveSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Settings' }
+      responses:
+        '200':
+          description: Settings saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+  /retention:
+    post:
+      operationId: applyRetention
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfirmationInput' }
+      responses:
+        '200':
+          description: Expired lead records purged; minimal suppression hashes retained
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /members:
+    post:
+      operationId: addMember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemberInput' }
+      responses:
+        '201':
+          description: One-time join code, no invitation email sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InviteResult' }
+  /members/join:
+    post:
+      operationId: joinWorkspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JoinInput' }
+      responses:
+        '200':
+          description: Joined workspace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /members/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: removeMember
+      responses:
+        '200':
+          description: Membership revoked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /export:
+    get:
+      operationId: exportRecords
+      parameters:
+        - { name: format, in: query, schema: { type: string, enum: [csv, json], default: json } }
+      responses:
+        '200':
+          description: CSV lead download or JSON workspace portability download
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    Result:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    ConfirmationInput:
+      type: object
+      required: [confirmation]
+      properties:
+        confirmation: { type: string }
+    Profile:
+      type: object
+      required: [name, website, location, description, services, icp]
+      properties:
+        name: { type: string, maxLength: 160 }
+        website: { type: string, maxLength: 500 }
+        location: { type: string, maxLength: 160 }
+        description: { type: string, maxLength: 8000 }
+        services: { type: string, maxLength: 4000 }
+        icp: { type: string, maxLength: 4000 }
+    Analysis:
+      type: object
+      required: [industries, keywords, regions, rationale, confirmed]
+      properties:
+        industries: { type: array, maxItems: 30, items: { type: string } }
+        keywords: { type: array, maxItems: 50, items: { type: string } }
+        regions: { type: array, maxItems: 30, items: { type: string } }
+        rationale: { type: string }
+        confirmed: { type: boolean }
+    LeadInput:
+      type: object
+      required: [company, email, website, location, industry, sourceUrl, serviceFit, evidence, legalBasis]
+      properties:
+        company: { type: string, minLength: 2, maxLength: 200 }
+        email: { type: string, maxLength: 254 }
+        website: { type: string, maxLength: 500 }
+        location: { type: string, maxLength: 200 }
+        industry: { type: string, maxLength: 160 }
+        sourceUrl: { type: string, maxLength: 1000 }
+        serviceFit: { type: string, maxLength: 2000 }
+        evidence: { type: string, maxLength: 4000 }
+        legalBasis: { type: string, enum: [not_assessed, legitimate_interest_review, consent_recorded] }
+    LeadUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [review, qualified, rejected, contacted, suppressed] }
+        evidence: { type: string, maxLength: 4000 }
+        serviceFit: { type: string, maxLength: 2000 }
+        legalBasis: { type: string, enum: [not_assessed, legitimate_interest_review, consent_recorded] }
+        note: { type: string, maxLength: 2000 }
+    Lead:
+      allOf:
+        - { $ref: '#/components/schemas/LeadInput' }
+        - type: object
+          required: [id, score, scoreReasons, status, provenance, createdAt, updatedAt, history]
+          properties:
+            id: { type: string }
+            score: { type: integer }
+            scoreReasons: { type: array, items: { type: string } }
+            status: { type: string }
+            provenance: { type: string }
+            createdAt: { type: string }
+            updatedAt: { type: string }
+            history: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+    ImportInput:
+      type: object
+      required: [csv, dryRun, legacy]
+      properties:
+        csv: { type: string, maxLength: 1000000 }
+        dryRun: { type: boolean }
+        legacy: { type: boolean }
+        confirmation: { type: string }
+    ImportResult:
+      type: object
+      required: [total, accepted, duplicates, suppressed, errors, preview, dryRun, message]
+      properties:
+        total: { type: integer }
+        accepted: { type: integer }
+        duplicates: { type: integer }
+        suppressed: { type: integer }
+        errors: { type: array, items: { type: string } }
+        preview: { type: array, items: { $ref: '#/components/schemas/LeadInput' } }
+        dryRun: { type: boolean }
+        message: { type: string }
+    SourceKey:
+      type: string
+      enum: [osm, companies_house, usaspending, census_cbp]
+    LeadSourceKey:
+      type: string
+      enum: [osm, companies_house, usaspending]
+    SourceKind:
+      type: string
+      enum: [company, market]
+    SourceStatus:
+      type: object
+      required: [sourceKey, label, description, license, homepage, kind, enabled, version, importedRows, rejectedRows, importedAt, activatedAt]
+      properties:
+        sourceKey: { $ref: '#/components/schemas/SourceKey' }
+        label: { type: string }
+        description: { type: string }
+        license: { type: string }
+        homepage: { type: string }
+        kind: { $ref: '#/components/schemas/SourceKind' }
+        enabled: { type: boolean }
+        version: { type: [string, 'null'] }
+        importedRows: { type: integer, minimum: 0 }
+        rejectedRows: { type: integer, minimum: 0 }
+        importedAt: { type: [string, 'null'], format: date-time }
+        activatedAt: { type: [string, 'null'], format: date-time }
+    SourceStatusesResponse:
+      type: object
+      required: [sources]
+      properties:
+        sources: { type: array, items: { $ref: '#/components/schemas/SourceStatus' } }
+    SourceSearchInput:
+      type: object
+      required: [region, sources]
+      properties:
+        region: { type: string, minLength: 1, maxLength: 160 }
+        industry: { type: string, maxLength: 160 }
+        sources:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: { $ref: '#/components/schemas/LeadSourceKey' }
+        limit: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    SourceCitation:
+      type: object
+      required: [recordId, sourceKey, sourceRecordId, label, sourceUrl, licenseNotice, sourceVersion, sourceUpdatedAt, importedAt, evidence]
+      properties:
+        recordId: { type: string, format: uuid }
+        sourceKey: { $ref: '#/components/schemas/LeadSourceKey' }
+        sourceRecordId: { type: string }
+        label: { type: string }
+        sourceUrl: { type: string }
+        licenseNotice: { type: string }
+        sourceVersion: { type: string }
+        sourceUpdatedAt: { type: [string, 'null'], format: date-time }
+        importedAt: { type: [string, 'null'], format: date-time }
+        evidence: { type: string }
+    SourceSearchResult:
+      type: object
+      required: [id, company, industry, countryCode, location, website, email, qualityScore, scoreReasons, sources]
+      properties:
+        id: { type: string }
+        company: { type: string }
+        industry: { type: string }
+        countryCode: { type: string, enum: [GB, US] }
+        location: { type: string }
+        website: { type: string }
+        email: { type: string }
+        qualityScore: { type: integer, minimum: 0, maximum: 100 }
+        scoreReasons: { type: array, items: { type: string } }
+        sources: { type: array, items: { $ref: '#/components/schemas/SourceCitation' } }
+    MarketContext:
+      type: object
+      required: [sourceKey, label, region, locality, industryCode, industry, referenceYear, establishments, employees, annualPayrollThousands, sourceUrl, sourceVersion, licenseNotice]
+      properties:
+        sourceKey: { type: string, enum: [census_cbp] }
+        label: { type: string }
+        region: { type: string }
+        locality: { type: string }
+        industryCode: { type: string }
+        industry: { type: string }
+        referenceYear: { type: integer }
+        establishments: { type: [integer, 'null'] }
+        employees: { type: [integer, 'null'] }
+        annualPayrollThousands: { type: [integer, 'null'] }
+        sourceUrl: { type: string }
+        sourceVersion: { type: string }
+        licenseNotice: { type: string }
+    SourceSearchResponse:
+      type: object
+      required: [results, marketContext, sourceStatuses, message]
+      properties:
+        results: { type: array, items: { $ref: '#/components/schemas/SourceSearchResult' } }
+        marketContext: { type: array, items: { $ref: '#/components/schemas/MarketContext' } }
+        sourceStatuses: { type: array, items: { $ref: '#/components/schemas/SourceStatus' } }
+        message: { type: string }
+    SourceLeadImportInput:
+      type: object
+      required: [recordIds]
+      properties:
+        recordIds:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: { type: string, format: uuid }
+    CampaignInput:
+      type: object
+      required: [name, subject, body, leadIds]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 200 }
+        subject: { type: string, minLength: 2, maxLength: 300 }
+        body: { type: string, minLength: 10, maxLength: 10000 }
+        leadIds: { type: array, maxItems: 500, items: { type: string } }
+    CampaignActivityInput:
+      type: object
+      required: [note, confirmation]
+      properties:
+        note: { type: string, minLength: 10, maxLength: 1000 }
+        confirmation: { type: string, enum: [RECORD EXTERNAL ACTIVITY] }
+    Campaign:
+      allOf:
+        - { $ref: '#/components/schemas/CampaignInput' }
+        - type: object
+          required: [id, status, createdAt, history]
+          properties:
+            id: { type: string }
+            status: { type: string }
+            createdAt: { type: string }
+            history: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+    CampaignPreview:
+      type: object
+      required: [subject, body, eligible, excluded, sendingEnabled, warnings]
+      properties:
+        subject: { type: string }
+        body: { type: string }
+        eligible: { type: integer }
+        excluded: { type: integer }
+        sendingEnabled: { type: boolean }
+        warnings: { type: array, items: { type: string } }
+    SuppressionInput:
+      type: object
+      required: [email, reason]
+      properties:
+        email: { type: string, format: email }
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    Suppression:
+      type: object
+      required: [id, email, reason, createdAt]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        reason: { type: string }
+        createdAt: { type: string }
+    Settings:
+      type: object
+      required: [retentionDays, senderName, postalAddress, privacyUrl, legalNotes]
+      properties:
+        retentionDays: { type: integer, minimum: 7, maximum: 1095 }
+        senderName: { type: string, maxLength: 200 }
+        postalAddress: { type: string, maxLength: 1000 }
+        privacyUrl: { type: string, maxLength: 500 }
+        legalNotes: { type: string, maxLength: 4000 }
+    MemberInput:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string, enum: [editor, viewer] }
+    JoinInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 20, maxLength: 200 }
+    InviteResult:
+      type: object
+      required: [code, expiresAt]
+      properties:
+        code: { type: string }
+        expiresAt: { type: string }
+    Member:
+      type: object
+      required: [id, label, role]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        role: { type: string }
+    AuditEntry:
+      type: object
+      required: [id, action, detail, createdAt]
+      properties:
+        id: { type: string }
+        action: { type: string }
+        detail: { type: string }
+        createdAt: { type: string }
+    Summary:
+      type: object
+      required: [sourced, qualified, review, contacted, suppressed, campaigns]
+      properties:
+        sourced: { type: integer }
+        qualified: { type: integer }
+        review: { type: integer }
+        contacted: { type: integer }
+        suppressed: { type: integer }
+        campaigns: { type: integer }
+    WorkspaceState:
+      type: object
+      required: [id, name, role, profile, analysis, leads, campaigns, suppressions, settings, members, audit, summary, sendingEnabled, billingEnabled]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { type: string }
+        profile: { $ref: '#/components/schemas/Profile' }
+        analysis: { $ref: '#/components/schemas/Analysis' }
+        leads: { type: array, items: { $ref: '#/components/schemas/Lead' } }
+        campaigns: { type: array, items: { $ref: '#/components/schemas/Campaign' } }
+        suppressions: { type: array, items: { $ref: '#/components/schemas/Suppression' } }
+        settings: { $ref: '#/components/schemas/Settings' }
+        members: { type: array, items: { $ref: '#/components/schemas/Member' } }
+        audit: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+        summary: { $ref: '#/components/schemas/Summary' }
+        sendingEnabled: { type: boolean }
+        billingEnabled: { type: boolean }

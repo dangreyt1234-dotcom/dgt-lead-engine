@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "DGT Lead Engine"
+description = "DGT Destination’s portable multi-tenant B2B prospect research and outreach-management SaaS. Business onboarding, transparent lead imports, qualification, campaigns and owner-controlled exports without live sending or billing."
+version = "1.0.0"
+id = "artifacts/dgt-lead-engine"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25330
+
+[services.development]
+run = "pnpm --filter @workspace/dgt-lead-engine run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dgt-lead-engine", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dgt-lead-engine/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25330"
+BASE_PATH = "/"

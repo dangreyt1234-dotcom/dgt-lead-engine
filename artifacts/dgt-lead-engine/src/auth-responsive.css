@@ -1,0 +1,15 @@
+/* Clerk's card has its own intrinsic width; constrain it independently of the grid. */
+.cl-rootBox {
+  min-width: 0;
+  max-width: 100%;
+}
+.cl-cardBox {
+  width: min(440px, calc(100vw - 32px)) !important;
+  max-width: 100% !important;
+}
+.cl-card, .cl-main, .cl-form, .cl-formFieldRow, .cl-formField {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .cl-card { padding-left: 24px !important; padding-right: 24px !important; }
+}
