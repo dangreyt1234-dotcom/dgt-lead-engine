@@ -14,3 +14,7 @@ Finding each company's public contact email from its own site (task #11). Hostin
 
 ## Progress 2026-11-18
 Part 1 built in Replit (not yet pushed): source:import now reads .osm.pbf directly (--source=osm --country=GB). Tested with synthetic pbf files; 30 tests pass. Not tested against a real Geofabrik/BBBike file yet - owner's phone is the first real run.
+
+## Owner request 2026-11-18: filter leads by what I sell
+Owner: a cafe scored 86% "fit" with their site - wrong. Approved four changes: exact company types, "never show" list, score against own services/ideal customer, hide weak matches (switch to show). Built in Replit (not yet pushed). Cause found: old score only counted industry-word matches + website/email, and "pub" matched inside "public".
+Owner said ideal customer = "Freelancers [who] buy my products". NOTE: freelancers are sole traders/individuals - PECR needs consent for unsolicited email to them, and a map-of-premises dataset finds few freelancers. Raise with owner before sending work (#10/#11).

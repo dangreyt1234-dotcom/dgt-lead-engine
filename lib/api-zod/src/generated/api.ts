@@ -29,6 +29,10 @@ export const getWorkspaceResponseAnalysisIndustriesMax = 30;
 
 export const getWorkspaceResponseAnalysisKeywordsMax = 50;
 
+export const getWorkspaceResponseAnalysisCompanyTypesMax = 30;
+
+export const getWorkspaceResponseAnalysisExcludeTermsMax = 30;
+
 export const getWorkspaceResponseAnalysisRegionsMax = 30;
 
 export const getWorkspaceResponseLeadsItemOneCompanyMin = 2;
@@ -87,6 +91,8 @@ export const GetWorkspaceResponse = zod.object({
   "analysis": zod.object({
   "industries": zod.array(zod.string()).max(getWorkspaceResponseAnalysisIndustriesMax),
   "keywords": zod.array(zod.string()).max(getWorkspaceResponseAnalysisKeywordsMax),
+  "companyTypes": zod.array(zod.string()).max(getWorkspaceResponseAnalysisCompanyTypesMax).optional(),
+  "excludeTerms": zod.array(zod.string()).max(getWorkspaceResponseAnalysisExcludeTermsMax).optional(),
   "regions": zod.array(zod.string()).max(getWorkspaceResponseAnalysisRegionsMax),
   "rationale": zod.string(),
   "confirmed": zod.boolean()
@@ -229,6 +235,10 @@ export const analyseBusinessResponseIndustriesMax = 30;
 
 export const analyseBusinessResponseKeywordsMax = 50;
 
+export const analyseBusinessResponseCompanyTypesMax = 30;
+
+export const analyseBusinessResponseExcludeTermsMax = 30;
+
 export const analyseBusinessResponseRegionsMax = 30;
 
 
@@ -236,6 +246,8 @@ export const analyseBusinessResponseRegionsMax = 30;
 export const AnalyseBusinessResponse = zod.object({
   "industries": zod.array(zod.string()).max(analyseBusinessResponseIndustriesMax),
   "keywords": zod.array(zod.string()).max(analyseBusinessResponseKeywordsMax),
+  "companyTypes": zod.array(zod.string()).max(analyseBusinessResponseCompanyTypesMax).optional(),
+  "excludeTerms": zod.array(zod.string()).max(analyseBusinessResponseExcludeTermsMax).optional(),
   "regions": zod.array(zod.string()).max(analyseBusinessResponseRegionsMax),
   "rationale": zod.string(),
   "confirmed": zod.boolean()
@@ -246,6 +258,10 @@ export const saveTargetsBodyIndustriesMax = 30;
 
 export const saveTargetsBodyKeywordsMax = 50;
 
+export const saveTargetsBodyCompanyTypesMax = 30;
+
+export const saveTargetsBodyExcludeTermsMax = 30;
+
 export const saveTargetsBodyRegionsMax = 30;
 
 
@@ -253,6 +269,8 @@ export const saveTargetsBodyRegionsMax = 30;
 export const SaveTargetsBody = zod.object({
   "industries": zod.array(zod.string()).max(saveTargetsBodyIndustriesMax),
   "keywords": zod.array(zod.string()).max(saveTargetsBodyKeywordsMax),
+  "companyTypes": zod.array(zod.string()).max(saveTargetsBodyCompanyTypesMax).optional(),
+  "excludeTerms": zod.array(zod.string()).max(saveTargetsBodyExcludeTermsMax).optional(),
   "regions": zod.array(zod.string()).max(saveTargetsBodyRegionsMax),
   "rationale": zod.string(),
   "confirmed": zod.boolean()
@@ -262,6 +280,10 @@ export const saveTargetsResponseIndustriesMax = 30;
 
 export const saveTargetsResponseKeywordsMax = 50;
 
+export const saveTargetsResponseCompanyTypesMax = 30;
+
+export const saveTargetsResponseExcludeTermsMax = 30;
+
 export const saveTargetsResponseRegionsMax = 30;
 
 
@@ -269,6 +291,8 @@ export const saveTargetsResponseRegionsMax = 30;
 export const SaveTargetsResponse = zod.object({
   "industries": zod.array(zod.string()).max(saveTargetsResponseIndustriesMax),
   "keywords": zod.array(zod.string()).max(saveTargetsResponseKeywordsMax),
+  "companyTypes": zod.array(zod.string()).max(saveTargetsResponseCompanyTypesMax).optional(),
+  "excludeTerms": zod.array(zod.string()).max(saveTargetsResponseExcludeTermsMax).optional(),
   "regions": zod.array(zod.string()).max(saveTargetsResponseRegionsMax),
   "rationale": zod.string(),
   "confirmed": zod.boolean()
@@ -512,13 +536,14 @@ export const searchPublicSourcesBodySourcesMax = 3;
 export const searchPublicSourcesBodyLimitDefault = 50;
 export const searchPublicSourcesBodyLimitMax = 100;
 
-
+export const searchPublicSourcesBodyIncludeWeakDefault = false;
 
 export const SearchPublicSourcesBody = zod.object({
   "region": zod.string().min(1).max(searchPublicSourcesBodyRegionMax),
   "industry": zod.string().max(searchPublicSourcesBodyIndustryMax).optional(),
   "sources": zod.array(zod.enum(['osm', 'companies_house', 'usaspending'])).min(1).max(searchPublicSourcesBodySourcesMax),
-  "limit": zod.number().int().min(1).max(searchPublicSourcesBodyLimitMax).default(searchPublicSourcesBodyLimitDefault)
+  "limit": zod.number().int().min(1).max(searchPublicSourcesBodyLimitMax).default(searchPublicSourcesBodyLimitDefault),
+  "includeWeak": zod.boolean().default(searchPublicSourcesBodyIncludeWeakDefault)
 })
 
 export const searchPublicSourcesResponseResultsItemQualityScoreMin = 0;

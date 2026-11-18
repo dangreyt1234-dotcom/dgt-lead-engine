@@ -25,4 +25,5 @@ export interface SourceSearchInput {
      * @maximum 100
      */
   limit?: number;
+  includeWeak?: boolean;
 }

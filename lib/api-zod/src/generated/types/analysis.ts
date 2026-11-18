@@ -12,6 +12,10 @@ export interface Analysis {
   /** @maxItems 50 */
   keywords: string[];
   /** @maxItems 30 */
+  companyTypes?: string[];
+  /** @maxItems 30 */
+  excludeTerms?: string[];
+  /** @maxItems 30 */
   regions: string[];
   rationale: string;
   confirmed: boolean;

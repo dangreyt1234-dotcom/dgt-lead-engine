@@ -34,6 +34,7 @@ export function SourceDiscovery({ workspace, canEdit }: { workspace: WorkspaceSt
   const refresh = useRefresh();
   const [region, setRegion] = useState(workspace.analysis.regions[0] ?? "");
   const [industry, setIndustry] = useState(workspace.analysis.industries[0] ?? "");
+  const [includeWeak, setIncludeWeak] = useState(false);
   const [selectedSources, setSelectedSources] = useState<SourceKey[]>([]);
   const [result, setResult] = useState<SourceSearchResponse>();
   const [added, setAdded] = useState<string[]>([]);
@@ -70,6 +71,7 @@ export function SourceDiscovery({ workspace, canEdit }: { workspace: WorkspaceSt
         ...(industry ? { industry } : {}),
         sources: selectedSources,
         limit: 50,
+        includeWeak,
       },
     }, { onSuccess: setResult });
   };
@@ -145,6 +147,7 @@ export function SourceDiscovery({ workspace, canEdit }: { workspace: WorkspaceSt
           <p className="text-xs leading-relaxed text-muted-foreground">
             Data is stored in the owner-controlled database. Public-source coverage and terms vary; review the attribution shown on each result.
           </p>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={includeWeak} onChange={(e) => setIncludeWeak(e.target.checked)} data-testid="checkbox-include-weak" />Include weak matches</label>
           <Button onClick={search} disabled={!workspace.analysis.confirmed || !selectedSources.length || searchMutation.isPending} className="shrink-0">
             <Search className="h-4 w-4" />
             {searchMutation.isPending ? "Searching…" : "Search selected sources"}
@@ -192,7 +195,7 @@ export function SourceDiscovery({ workspace, canEdit }: { workspace: WorkspaceSt
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
-                          <span className="rounded-md bg-primary/10 px-2 py-1 font-mono text-xs text-primary">{candidate.qualityScore}/100 fit</span>
+                          <span className="rounded-md bg-primary/10 px-2 py-1 font-mono text-xs text-primary">{candidate.qualityScore}/100 match to your offer</span>
                           <Button size="sm" variant={isAdded ? "secondary" : "default"} disabled={!canEdit || isAdded || importMutation.isPending} onClick={() => onImport(candidate)}>
                             {isAdded ? <><Check className="h-4 w-4" />In review</> : "Add to review"}
                           </Button>

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 import { parseCompany, parseMarketMetric } from "../cli/import-source-data";
-import { importPublicCandidate, mergeSourceRows, searchPublicSources } from "../domain/source-catalog";
+import { importPublicCandidate, isExcluded, mergeSourceRows, offerTerms, searchPublicSources } from "../domain/source-catalog";
 import { emptyDocument } from "../domain/model";
 
 test("OpenStreetMap CSV rows retain source evidence and discard named email addresses", () => {
@@ -144,6 +144,21 @@ test("public-source results are target-scoped and copy only into the supplied pr
   assert.equal(result.results[0]!.sources[0]!.recordId, entityId);
   assert.match(result.results[0]!.scoreReasons.join(" "), /Hospitality/);
 
+  // "Never show" removes it; a profile that sells something unrelated hides it as a weak match unless asked.
+  const excluded = await searchPublicSources(client, { ...doc.analysis, excludeTerms: ["cafe"] }, { region: "United Kingdom", sources: ["osm"], limit: 10 });
+  assert.equal(excluded.results.length, 0);
+  const profile = { description: "We sell design templates", services: "Design templates, Brand kits", icp: "freelance designers" };
+  const hidden = await searchPublicSources(client, doc.analysis, { region: "United Kingdom", sources: ["osm"], limit: 10 }, profile);
+  assert.equal(hidden.results.length, 0);
+  assert.match(hidden.message, /weak/i);
+  const shown = await searchPublicSources(client, doc.analysis, { region: "United Kingdom", sources: ["osm"], limit: 10, includeWeak: true }, profile);
+  assert.equal(shown.results.length, 1);
+  assert.ok(shown.results[0]!.qualityScore < 45);
+  const typed = await searchPublicSources(client, { ...doc.analysis, companyTypes: ["cafe"] }, { region: "United Kingdom", sources: ["osm"], limit: 10 }, profile);
+  assert.equal(typed.results.length, 1);
+  const wrongType = await searchPublicSources(client, { ...doc.analysis, companyTypes: ["hotel"] }, { region: "United Kingdom", sources: ["osm"], limit: 10 });
+  assert.equal(wrongType.results.length, 0);
+
   const saved = emptyDocument();
   saved.analysis = doc.analysis;
   const lead = await importPublicCandidate(client, saved, [entityId]);
@@ -152,4 +167,19 @@ test("public-source results are target-scoped and copy only into the supplied pr
   assert.equal(doc.leads.length, 0);
   assert.match(lead.provenance, /OpenStreetMap/);
   await assert.rejects(() => importPublicCandidate(client, saved, [entityId]), /matching/);
+});
+
+test("offer terms come from the customer's own services and never include filler words", () => {
+  const terms = offerTerms({ description: "We sell good quality design templates", services: "Design templates, Brand kits", icp: "freelance designers" });
+  assert.ok(terms.includes("design templates"));
+  assert.ok(terms.includes("brand kits"));
+  assert.ok(terms.includes("freelance"));
+  assert.ok(!terms.includes("quality"));
+  assert.deepEqual(offerTerms(undefined), []);
+});
+
+test("never-show terms match whole words only", () => {
+  assert.equal(isExcluded({ company: "The Works Cafe", industry: "cafe" }, ["cafe"]), true);
+  assert.equal(isExcluded({ company: "Publicity Ltd", industry: "marketing" }, ["pub"]), false);
+  assert.equal(isExcluded({ company: "Harbour Hotel", industry: "hotel" }, []), false);
 });

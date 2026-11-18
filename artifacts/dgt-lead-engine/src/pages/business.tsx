@@ -86,6 +86,8 @@ export default function Business() {
               {a.rationale && <p className="rounded-lg border-l-4 border-accent bg-muted/60 p-3 text-sm" data-testid="text-rationale">{a.rationale}</p>}
               <Chips label="Industries" items={a.industries} onChange={(v) => editA({ industries: v })} disabled={!canEdit} />
               <Chips label="Keywords" items={a.keywords} onChange={(v) => editA({ keywords: v })} disabled={!canEdit} />
+              <Chips label="Exact company types (optional: when set, only these are searched, e.g. hotel, venue, coworking)" items={a.companyTypes ?? []} onChange={(v) => editA({ companyTypes: v })} disabled={!canEdit} />
+              <Chips label="Never show these (e.g. cafe, pub, takeaway)" items={a.excludeTerms ?? []} onChange={(v) => editA({ excludeTerms: v })} disabled={!canEdit} />
               <Chips label="Regions" items={a.regions} onChange={(v) => editA({ regions: v })} disabled={!canEdit} quick={["United Kingdom", "England", "Scotland", "Wales", "Northern Ireland", "United States", "London", "New York", "California", "Texas"]} />
               <InlineError error={targets.error} />
               {canEdit && <Button onClick={confirm} disabled={targets.isPending || a.confirmed} variant={a.confirmed ? "outline" : "default"} className="w-full" data-testid="button-confirm-targets">{targets.isPending ? "Saving…" : a.confirmed ? "Targets confirmed" : "Confirm these targets"}</Button>}

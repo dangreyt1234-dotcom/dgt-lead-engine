@@ -38,8 +38,10 @@ const SOURCE_INFO: Record<CatalogSourceKey, { label: string; description: string
 };
 
 type Queryable = Pick<PoolClient, "query">;
-type Targeting = Pick<Document["analysis"], "confirmed" | "industries" | "keywords" | "regions">;
-type SearchRequest = { region: string; industry?: string; sources: LeadSourceKey[]; limit: number };
+type Targeting = Pick<Document["analysis"], "confirmed" | "industries" | "keywords" | "regions" | "companyTypes" | "excludeTerms">;
+type OfferProfile = Pick<Document["profile"], "description" | "services" | "icp">;
+type SearchRequest = { region: string; industry?: string; sources: LeadSourceKey[]; limit: number; includeWeak?: boolean };
+export const WEAK_SCORE = 45;
 type SearchTerm = { value: string; label: string };
 
 const INDUSTRY_ALIASES: Array<{ match: RegExp; terms: string[] }> = [
@@ -110,19 +112,55 @@ export async function getSourceStatuses(client: Queryable) {
   });
 }
 
-function fitScore(row: Record<string, unknown>, terms: SearchTerm[]) {
+const OFFER_STOP = new Set(["that", "with", "from", "this", "your", "their", "they", "have", "help", "business", "businesses", "company", "companies",
+  "provide", "services", "service", "customers", "customer", "clients", "client", "about", "into", "more", "want", "need", "them", "which", "using",
+  "products", "product", "sell", "selling", "people", "work", "works", "small", "online", "good", "high", "quality", "best"]);
+
+/** Words and phrases from the customer's own services / ideal customer text, used to judge how close a company is to what they sell. */
+export function offerTerms(profile: OfferProfile | undefined): string[] {
+  if (!profile) return [];
+  const phrases = `${profile.services}\n${profile.icp}`.split(/[\n,;]+/).map((p) => p.trim().toLocaleLowerCase("en")).filter((p) => p.length >= 4 && p.length <= 60 && p.split(/\s+/).length <= 4);
+  const words = `${profile.services} ${profile.icp} ${profile.description}`.toLocaleLowerCase("en").match(/[a-z][a-z-]{3,}/g) ?? [];
+  return [...new Set([...phrases, ...words.filter((w) => !OFFER_STOP.has(w))])].slice(0, 60);
+}
+
+function wordIn(text: string, term: string, whole = false) {
+  return new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${whole ? "(s|es)?($|[^a-z0-9])" : ""}`, "i").test(text);
+}
+
+/** True when the company name or category contains one of the customer's "never show" terms. */
+export function isExcluded(row: Record<string, unknown>, excludeTerms: string[] | undefined) {
+  const text = `${row.company ?? ""} ${row.industry ?? ""}`.toLocaleLowerCase("en");
+  return (excludeTerms ?? []).some((term) => term.trim().length >= 2 && wordIn(text, term.trim().toLocaleLowerCase("en"), true));
+}
+
+function fitScore(row: Record<string, unknown>, terms: SearchTerm[], offer: string[], explicitTypes: boolean) {
   const company = String(row.company ?? "");
   const industry = String(row.industry ?? "");
   const evidence = String(row.evidence ?? "");
-  const combined = `${company} ${industry} ${evidence}`.toLocaleLowerCase("en");
-  const matched = terms.filter((term) => combined.includes(term.value.toLocaleLowerCase("en")));
-  const reasons = matched.slice(0, 4).map((term) => `Matches confirmed target "${term.label}" via "${term.value}" in source text`);
-  let score = Math.min(70, 30 + matched.length * 10);
-  if (row.website) { score += 10; reasons.push("Public company website is present in the source data"); }
-  if (row.email) { score += 5; reasons.push("A general business inbox is present in the source data"); }
-  if (row.locality || row.region) { score += 5; reasons.push("Business location is recorded in the source data"); }
+  const matched = terms.filter((term) => wordIn(`${company} ${industry}`.toLocaleLowerCase("en"), term.value.toLocaleLowerCase("en")));
+  void evidence;
+  const reasons = matched.slice(0, 3).map((term) => `Matches the company type "${term.label}" via "${term.value}" in source text`);
+  const nameAndCategory = `${company} ${industry}`.toLocaleLowerCase("en");
+  const offerMatched = offer.filter((term) => wordIn(nameAndCategory, term));
+  reasons.push(...offerMatched.slice(0, 3).map((term) => `Name or category relates to what you sell: "${term}"`));
+  let score = 20 + Math.min(50, matched.length * (explicitTypes ? 25 : 10)) + Math.min(30, offerMatched.length * 15);
+  if (!offerMatched.length && offer.length) reasons.push("Nothing in this company's name or category relates to your services or ideal customer");
+  if (row.website) { score += 5; reasons.push("Public company website is present in the source data"); }
+  if (row.email) { score += 3; reasons.push("A general business inbox is present in the source data"); }
+  if (row.locality || row.region) { score += 2; reasons.push("Business location is recorded in the source data"); }
   if (industry) reasons.push(`Source category: ${industry}`);
   return { score: Math.min(100, score), reasons };
+}
+
+/** Exact company types (when the customer chose some) replace the broad industry word lists; otherwise the broad lists apply. */
+export function targetTerms(targeting: Pick<Targeting, "industries" | "keywords" | "companyTypes">, industries = targeting.industries): SearchTerm[] {
+  const types = (targeting.companyTypes ?? []).map((t) => t.trim()).filter((t) => t.length >= 3);
+  if (types.length) {
+    const seen = new Set<string>();
+    return types.map((t) => ({ value: t, label: t })).filter((t) => !seen.has(t.value.toLowerCase()) && seen.add(t.value.toLowerCase())).slice(0, 40);
+  }
+  return buildSearchTerms([...industries, ...targeting.keywords]);
 }
 
 function buildSearchTerms(targets: string[]): SearchTerm[] {
@@ -191,7 +229,7 @@ export function mergeSourceRows(rows: Array<Record<string, unknown>>) {
   return [...merged.values()];
 }
 
-export async function searchPublicSources(client: Queryable, targeting: Targeting, request: SearchRequest) {
+export async function searchPublicSources(client: Queryable, targeting: Targeting, request: SearchRequest, profile?: OfferProfile) {
   if (!targeting.confirmed) throw new DomainError("Review and confirm your target industries and regions before searching public sources.", 409);
   const region = targeting.regions.find((candidate) => normalized(candidate) === normalized(request.region));
   if (!region) throw new DomainError("Choose a region from your confirmed targeting. Save and confirm targeting first if you need another region.", 400);
@@ -203,7 +241,7 @@ export async function searchPublicSources(client: Queryable, targeting: Targetin
   const permittedCountries = selectedCountry.length ? selectedCountry : countryCodes(targeting.regions);
   if (!permittedCountries.length) permittedCountries.push("GB", "US");
 
-  const terms = buildSearchTerms([...industries, ...targeting.keywords]);
+  const terms = targetTerms(targeting, industries);
   if (!terms.length) throw new DomainError("Add an industry or keyword to your confirmed targeting before searching.", 400);
   const params: unknown[] = [request.sources, permittedCountries, region, isCountryWide(region)];
   const termClauses = terms.map((term) => {
@@ -229,9 +267,13 @@ export async function searchPublicSources(client: Queryable, targeting: Targetin
     params,
   );
 
-  const merged = mergeSourceRows(rows as Array<Record<string, unknown>>);
+  const offer = offerTerms(profile);
+  const kept = (rows as Array<Record<string, unknown>>).filter((row) => !isExcluded(row, targeting.excludeTerms));
+  const excludedCount = rows.length - kept.length;
+  const merged = mergeSourceRows(kept);
+  let weakHidden = 0;
   const candidates = merged.map(({ record, sources }) => {
-    const fit = fitScore(record, terms);
+    const fit = fitScore(record, terms, offer, Boolean(targeting.companyTypes?.length));
     const scoreReasons = [...fit.reasons];
     return {
       id: String(record.id),
@@ -245,6 +287,10 @@ export async function searchPublicSources(client: Queryable, targeting: Targetin
       scoreReasons,
       sources,
     };
+  }).filter((c) => {
+    if (request.includeWeak || !offer.length || c.qualityScore >= WEAK_SCORE) return true;
+    weakHidden++;
+    return false;
   }).sort((a, b) => b.qualityScore - a.qualityScore || a.company.localeCompare(b.company)).slice(0, request.limit);
 
   const marketContext = await searchCensusContext(client, region, permittedCountries, industries, targeting.keywords);
@@ -254,7 +300,8 @@ export async function searchPublicSources(client: Queryable, targeting: Targetin
     marketContext,
     sourceStatuses: statuses,
     message: candidates.length
-      ? `${candidates.length} company candidates from current public snapshots. Review sources and evidence before saving them to your workspace.`
+      ? `${candidates.length} company candidates from current public snapshots${excludedCount ? `; ${excludedCount} left out by your "never show" list` : ""}${weakHidden ? `; ${weakHidden} weak matches hidden` : ""}. The match score is a guide to how close a company is to what you sell, not a prediction. Review sources and evidence before saving.`
+      : weakHidden ? `Only weak matches were found (${weakHidden} hidden). Tick "Include weak matches" to see them, or widen your company types.`
       : "No matching companies were found in the imported snapshots. Check source coverage or broaden your confirmed targeting.",
   };
 }
@@ -330,7 +377,8 @@ export async function importPublicCandidate(client: Queryable, doc: Document, re
     throw new DomainError("This company is outside your confirmed target regions. Search again.", 409);
   }
   const combinedSourceText = `${base.company} ${base.industry} ${base.evidence}`.toLocaleLowerCase("en");
-  const matchedTerm = buildSearchTerms([...doc.analysis.industries, ...doc.analysis.keywords])
+  if (isExcluded(base, doc.analysis.excludeTerms)) throw new DomainError("This company is on your \"never show\" list. Search again.", 409);
+  const matchedTerm = targetTerms(doc.analysis)
     .find((term) => combinedSourceText.includes(term.value.toLocaleLowerCase("en")));
   if (!matchedTerm) throw new DomainError("This company no longer matches your confirmed industries or keywords. Search again.", 409);
   const citations = records.map((row) => {

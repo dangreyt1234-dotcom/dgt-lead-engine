@@ -84,8 +84,8 @@ router.post("/profile/analyse", run("write", (ctx, _req, res) => {
 router.put("/targets", run("write", (ctx, req, res) => {
   const input = SaveTargetsBody.parse(req.body);
   const tidy = (list: string[]) => [...new Set(list.map(s => s.trim()).filter(Boolean))];
-  const target = { ...input, industries: tidy(input.industries), keywords: tidy(input.keywords), regions: tidy(input.regions), rationale: input.rationale.slice(0, 4000) };
-  if (!target.industries.length || !target.regions.length || target.industries.some(v => v.length > 160) || target.keywords.some(v => v.length > 160) || target.regions.some(v => v.length > 160)) throw new DomainError("Choose at least one industry and one region. Keep each suggestion below 160 characters.");
+  const target = { ...input, industries: tidy(input.industries), keywords: tidy(input.keywords), companyTypes: tidy(input.companyTypes ?? []), excludeTerms: tidy(input.excludeTerms ?? []), regions: tidy(input.regions), rationale: input.rationale.slice(0, 4000) };
+  if (!target.industries.length || !target.regions.length || target.industries.some(v => v.length > 160) || target.keywords.some(v => v.length > 160) || target.companyTypes.some(v => v.length > 160) || target.excludeTerms.some(v => v.length > 160) || target.regions.some(v => v.length > 160)) throw new DomainError("Choose at least one industry and one region. Keep each suggestion below 160 characters.");
   ctx.doc.analysis = target;
   for (const l of ctx.doc.leads) Object.assign(l, scoreLead(l, ctx.doc));
   audit(ctx.doc, target.confirmed ? "Targeting confirmed" : "Targeting saved", `${target.industries.length} industries; ${target.regions.length} regions`);
@@ -117,7 +117,7 @@ router.get("/sources/status", run("read", async (ctx, _req, res) => {
 router.post("/sources/search", run("read", async (ctx, req, res) => {
   const input = SearchPublicSourcesBody.parse(req.body);
   await ctx.client.query("SET LOCAL statement_timeout = '5s'");
-  res.json(SearchPublicSourcesResponse.parse(await searchPublicSources(ctx.client, ctx.doc.analysis, input)));
+  res.json(SearchPublicSourcesResponse.parse(await searchPublicSources(ctx.client, ctx.doc.analysis, input, ctx.doc.profile)));
 }));
 router.post("/sources/import", run("write", async (ctx, req, res) => {
   const input = ImportSourceLeadBody.parse(req.body);
