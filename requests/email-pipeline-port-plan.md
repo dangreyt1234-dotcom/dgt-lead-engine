@@ -31,3 +31,6 @@ Mailbox connection (Gmail chosen by owner), test-code sender verification, appro
 ## Progress 2026-11-18: C1 built (not yet pushed)
 "Find contact email" on a lead with a website and no inbox: reads up to 4 public pages of the company's own site (robots.txt respected, same-site redirects only, public addresses only), lists general inboxes on that domain with the page seen on; owner clicks "Use this address". No database change. Owner said the PECR sole-trader rule is "guidelines not law": treat as a visible warning the owner decides on (C2), keep unsubscribe, postal address and suppression always.
 Next: C2 (real sending, daily cap 20 default, needs public URL for unsubscribe), C3 (opt-outs).
+
+## Progress 2026-11-18: Autopilot 1 built (not yet pushed)
+Owner wants it hands-off. Dashboard "Autopilot" button (needs a legal-responsibility tick): confirms targeting, searches loaded data, reads each company's own site for a public inbox (max 10 ready per run), qualifies, writes one tailored draft per company. Sends nothing; owner reviews on Campaigns. Companies not obviously "Ltd/Limited/LLP/PLC" are flagged "company type unconfirmed". No DB change. Autopilot 2 = Approve all + background sending (needs migration + public URL for unsubscribe).

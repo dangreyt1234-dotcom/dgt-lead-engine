@@ -147,6 +147,27 @@ export interface SaveLeadEmailInput {
   pageUrl: string;
 }
 
+export interface AutopilotInput {
+  confirmLegal: boolean;
+}
+
+export interface AutopilotReady {
+  leadId: string;
+  company: string;
+  email: string;
+  campaignId: string;
+  companyTypeUnconfirmed: boolean;
+}
+
+export interface AutopilotResult {
+  ready: AutopilotReady[];
+  searched: number;
+  alreadyHave: number;
+  noEmailPublished: number;
+  failed: number;
+  message: string;
+}
+
 export interface ImportInput {
   /** @maxLength 1000000 */
   csv: string;

@@ -8,6 +8,9 @@
 
 export * from './analysis';
 export * from './auditEntry';
+export * from './autopilotInput';
+export * from './autopilotReady';
+export * from './autopilotResult';
 export * from './campaign';
 export * from './campaignActivityInput';
 export * from './campaignActivityInputConfirmation';

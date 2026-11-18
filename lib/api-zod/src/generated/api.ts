@@ -529,6 +529,26 @@ export const SaveLeadEmailResponse = zod.object({
 }))
 
 
+export const RunAutopilotBody = zod.object({
+  "confirmLegal": zod.boolean()
+})
+
+export const RunAutopilotResponse = zod.object({
+  "ready": zod.array(zod.object({
+  "leadId": zod.string(),
+  "company": zod.string(),
+  "email": zod.string(),
+  "campaignId": zod.string(),
+  "companyTypeUnconfirmed": zod.boolean()
+})),
+  "searched": zod.number().int(),
+  "alreadyHave": zod.number().int(),
+  "noEmailPublished": zod.number().int(),
+  "failed": zod.number().int(),
+  "message": zod.string()
+})
+
+
 export const importLeadsBodyCsvMax = 1000000;
 
 

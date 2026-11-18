@@ -139,6 +139,20 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Lead' }
+  /autopilot:
+    post:
+      operationId: runAutopilot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AutopilotInput' }
+      responses:
+        '200':
+          description: Finds matching companies, reads their own sites for a public inbox, qualifies them and writes a tailored draft each. Sends nothing.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AutopilotResult' }
   /imports:
     post:
       operationId: importLeads
@@ -516,6 +530,30 @@ components:
       properties:
         email: { type: string, maxLength: 254 }
         pageUrl: { type: string, maxLength: 1000 }
+    AutopilotInput:
+      type: object
+      required: [confirmLegal]
+      properties:
+        confirmLegal: { type: boolean }
+    AutopilotReady:
+      type: object
+      required: [leadId, company, email, campaignId, companyTypeUnconfirmed]
+      properties:
+        leadId: { type: string }
+        company: { type: string }
+        email: { type: string }
+        campaignId: { type: string }
+        companyTypeUnconfirmed: { type: boolean }
+    AutopilotResult:
+      type: object
+      required: [ready, searched, alreadyHave, noEmailPublished, failed, message]
+      properties:
+        ready: { type: array, items: { $ref: '#/components/schemas/AutopilotReady' } }
+        searched: { type: integer }
+        alreadyHave: { type: integer }
+        noEmailPublished: { type: integer }
+        failed: { type: integer }
+        message: { type: string }
     ImportInput:
       type: object
       required: [csv, dryRun, legacy]

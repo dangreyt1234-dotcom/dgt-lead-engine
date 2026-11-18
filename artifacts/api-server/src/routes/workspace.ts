@@ -16,6 +16,7 @@ import {
   GetSourceStatusesResponse, SearchPublicSourcesBody, SearchPublicSourcesResponse,
   ImportSourceLeadBody, ImportSourceLeadResponse,
   FindLeadEmailParams, FindLeadEmailResponse, SaveLeadEmailParams, SaveLeadEmailBody, SaveLeadEmailResponse,
+  RunAutopilotBody, RunAutopilotResponse,
   SaveMailboxBody, SaveMailboxResponse, GetMailboxResponse, VerifyMailboxBody, VerifyMailboxResponse, SendMailboxTestResponse, DeleteMailboxResponse,
   ApproveCampaignParams, ApproveCampaignResponse, RevokeCampaignApprovalParams, RevokeCampaignApprovalResponse,
 } from "@workspace/api-zod";
@@ -23,6 +24,7 @@ import { inWorkspace, members, type Permission, type Context } from "../domain/w
 import { audit, hash, now, DomainError, summary } from "../domain/model";
 import { analyse } from "../domain/analysis";
 import { recordExternalActivity, approveCampaign, revokeApproval, approvalCurrent } from "../domain/campaigns";
+import { prepareTargeting, pickCandidates, findEmails, prepareDrafts, type Candidate } from "../domain/autopilot";
 import { findContactEmails, acceptContactEmail } from "../domain/contact-finder";
 import { getMailbox, saveMailbox, deleteMailbox, sendVerificationCode, verifyCode, isSenderVerified } from "../domain/mailbox";
 import { suggestDraft } from "../domain/draft";
@@ -142,6 +144,43 @@ router.post("/sources/import", run("write", async (ctx, req, res) => {
   for (const id of input.recordIds) z.string().uuid().parse(id);
   res.status(201).json(ImportSourceLeadResponse.parse(await importPublicCandidate(ctx.client, ctx.doc, input.recordIds)));
 }));
+const autopilotRunning = new Set<string>();
+router.post("/autopilot", async (req, res) => {
+  const subject = subjectOf(req)!;
+  const { confirmLegal } = RunAutopilotBody.parse(req.body);
+  if (!confirmLegal) throw new DomainError("Tick the confirmation box first.", 400);
+  if (autopilotRunning.has(subject)) throw new DomainError("Autopilot is already running for your workspace. Wait for it to finish.", 409);
+  autopilotRunning.add(subject);
+  try {
+    // 1) Search (database lock held briefly)
+    const plan = await inWorkspace(subject, "write", async ctx => {
+      prepareTargeting(ctx.doc);
+      audit(ctx.doc, "Autopilot started", "Owner confirmed legitimate-interest review");
+      await ctx.client.query("SET LOCAL statement_timeout = '8s'");
+      const statuses = await getSourceStatuses(ctx.client);
+      const sources = statuses.filter(x => x.kind === "company" && x.enabled && x.sourceKey !== "census_cbp").map(x => x.sourceKey) as Array<"osm" | "companies_house" | "usaspending">;
+      if (!sources.length) throw new DomainError("No company data is loaded yet. Load a map file (such as your East Sussex extract) first, then run Autopilot.", 409);
+      const all: Candidate[] = [];
+      for (const region of ctx.doc.analysis.regions) {
+        const found = await searchPublicSources(ctx.client, ctx.doc.analysis, { region, sources, limit: 100, includeWeak: false }, ctx.doc.profile).catch(() => null);
+        for (const r of found?.results ?? []) all.push({ id: r.id, company: r.company, website: r.website, email: r.email, location: r.location, qualityScore: r.qualityScore });
+      }
+      return { searched: all.length, ...pickCandidates(ctx.doc, all) };
+    });
+    // 2) Read websites (no lock held)
+    const { found, noEmail } = await findEmails(plan.picked);
+    // 3) Save leads and drafts
+    const result = await inWorkspace(subject, "write", async ctx => {
+      const { ready, failed } = await prepareDrafts(ctx.doc, found, async id => importPublicCandidate(ctx.client, ctx.doc, [id]));
+      audit(ctx.doc, "Autopilot finished", `${ready.length} drafts ready; nothing sent`);
+      return { ready, failed };
+    });
+    const message = result.ready.length
+      ? `${result.ready.length} tailored email${result.ready.length === 1 ? " is" : "s are"} ready for you to look at. Nothing has been sent.`
+      : plan.searched ? "No company had a public contact inbox on its website this time. Try again after loading more data or widening your business description." : "No matching companies were found in your loaded data. Check your business description.";
+    res.json(RunAutopilotResponse.parse({ ready: result.ready, searched: plan.searched, alreadyHave: plan.skips.alreadyHave, noEmailPublished: noEmail + plan.skips.noWebsiteOrEmail, failed: result.failed, message }));
+  } finally { autopilotRunning.delete(subject); }
+});
 router.post("/campaigns", run("write", (ctx, req, res) => {
   const input = SaveCampaignBody.parse(req.body);
   if (ctx.doc.campaigns.length >= 200) throw new DomainError("Keep up to 200 draft campaigns. Remove unused drafts first.");
@@ -198,6 +237,7 @@ router.get("/campaigns/:id/preview", run("read", async (ctx, req, res) => {
       "Public availability is not consent. Review lawful basis, recipient business type and country-specific rules before any external contact.",
       "UK: PECR treats corporate subscribers differently from sole traders and some partnerships. Record a legitimate-interest assessment or applicable consent and provide transparency.",
       "US: use accurate headers and subjects, identify commercial messages, include a valid postal address and working opt-out; honour opt-outs within 10 business days.",
+      ...(allowed.some(id => { const l = ctx.doc.leads.find(l => l.id === id); return l && /company type is not confirmed/.test(l.evidence); }) ? ["A recipient may be a sole trader or partnership (company type not confirmed). UK PECR generally needs their consent before unsolicited marketing email. Remove them from the campaign unless you are sure."] : []),
       ...(!sender.postalAddress || !sender.senderName || !sender.privacyUrl ? ["Complete sender name, postal address and privacy policy before considering any future sending integration."] : []),
     ],
   }));
