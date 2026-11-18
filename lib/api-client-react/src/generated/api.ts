@@ -31,6 +31,7 @@ import type {
   CampaignInput,
   CampaignPreview,
   ConfirmationInput,
+  ContactSearch,
   ExportRecords200,
   ExportRecordsParams,
   HealthStatus,
@@ -47,6 +48,7 @@ import type {
   MemberInput,
   Profile,
   Result,
+  SaveLeadEmailInput,
   Settings,
   SourceLeadImportInput,
   SourceSearchInput,
@@ -820,6 +822,157 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getDeleteLeadMutationOptions(options), queryClient);
+    }
+
+export const getFindLeadEmailUrl = (id: string,) => {
+
+
+
+
+  return `/api/leads/${id}/find-email`
+}
+
+export const findLeadEmail = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ContactSearch> => {
+
+  return customFetch<ContactSearch>(getFindLeadEmailUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getFindLeadEmailMutationKey = () => ['findLeadEmail'] as const;
+
+export const getFindLeadEmailMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof findLeadEmail>>, TError,FindLeadEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof findLeadEmail>>, TError,FindLeadEmailMutationVariables, TContext> => {
+
+const mutationKey = getFindLeadEmailMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof findLeadEmail>>, FindLeadEmailMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  findLeadEmail(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FindLeadEmailMutationResult = NonNullable<Awaited<ReturnType<typeof findLeadEmail>>>
+
+    export type FindLeadEmailMutationError = ErrorType<unknown>
+    export type FindLeadEmailMutationVariables = {id: string}
+
+    export const useFindLeadEmail = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof findLeadEmail>>, TError,FindLeadEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof findLeadEmail>>,
+        TError,
+        FindLeadEmailMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFindLeadEmailMutationOptions(options), queryClient);
+    }
+
+export const getSaveLeadEmailUrl = (id: string,) => {
+
+
+
+
+  return `/api/leads/${id}/contact-email`
+}
+
+export const saveLeadEmail = async (id: string,
+    saveLeadEmailInput: SaveLeadEmailInput, options?: Parameters<typeof customFetch>[1]): Promise<Lead> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Lead>(getSaveLeadEmailUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(saveLeadEmailInput)
+  }
+);}
+
+
+
+
+
+export const getSaveLeadEmailMutationKey = () => ['saveLeadEmail'] as const;
+
+export const getSaveLeadEmailMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLeadEmail>>, TError,SaveLeadEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveLeadEmail>>, TError,SaveLeadEmailMutationVariables, TContext> => {
+
+const mutationKey = getSaveLeadEmailMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveLeadEmail>>, SaveLeadEmailMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  saveLeadEmail(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveLeadEmailMutationResult = NonNullable<Awaited<ReturnType<typeof saveLeadEmail>>>
+    export type SaveLeadEmailMutationBody = BodyType<SaveLeadEmailInput>
+    export type SaveLeadEmailMutationError = ErrorType<unknown>
+    export type SaveLeadEmailMutationVariables = {id: string;data: BodyType<SaveLeadEmailInput>}
+
+    export const useSaveLeadEmail = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLeadEmail>>, TError,SaveLeadEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveLeadEmail>>,
+        TError,
+        SaveLeadEmailMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveLeadEmailMutationOptions(options), queryClient);
     }
 
 export const getImportLeadsUrl = () => {

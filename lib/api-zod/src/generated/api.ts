@@ -453,6 +453,82 @@ export const DeleteLeadResponse = zod.object({
 })
 
 
+export const FindLeadEmailParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const FindLeadEmailResponse = zod.object({
+  "candidates": zod.array(zod.object({
+  "email": zod.string(),
+  "pageUrl": zod.string()
+})),
+  "pagesRead": zod.number().int(),
+  "ignoredPersonal": zod.number().int(),
+  "note": zod.string()
+})
+
+
+export const SaveLeadEmailParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const saveLeadEmailBodyEmailMax = 254;
+
+export const saveLeadEmailBodyPageUrlMax = 1000;
+
+
+
+export const SaveLeadEmailBody = zod.object({
+  "email": zod.string().max(saveLeadEmailBodyEmailMax),
+  "pageUrl": zod.string().max(saveLeadEmailBodyPageUrlMax)
+})
+
+export const saveLeadEmailResponseOneCompanyMin = 2;
+export const saveLeadEmailResponseOneCompanyMax = 200;
+
+export const saveLeadEmailResponseOneEmailMax = 254;
+
+export const saveLeadEmailResponseOneWebsiteMax = 500;
+
+export const saveLeadEmailResponseOneLocationMax = 200;
+
+export const saveLeadEmailResponseOneIndustryMax = 160;
+
+export const saveLeadEmailResponseOneSourceUrlMax = 1000;
+
+export const saveLeadEmailResponseOneServiceFitMax = 2000;
+
+export const saveLeadEmailResponseOneEvidenceMax = 4000;
+
+
+
+export const SaveLeadEmailResponse = zod.object({
+  "company": zod.string().min(saveLeadEmailResponseOneCompanyMin).max(saveLeadEmailResponseOneCompanyMax),
+  "email": zod.string().max(saveLeadEmailResponseOneEmailMax),
+  "website": zod.string().max(saveLeadEmailResponseOneWebsiteMax),
+  "location": zod.string().max(saveLeadEmailResponseOneLocationMax),
+  "industry": zod.string().max(saveLeadEmailResponseOneIndustryMax),
+  "sourceUrl": zod.string().max(saveLeadEmailResponseOneSourceUrlMax),
+  "serviceFit": zod.string().max(saveLeadEmailResponseOneServiceFitMax),
+  "evidence": zod.string().max(saveLeadEmailResponseOneEvidenceMax),
+  "legalBasis": zod.enum(['not_assessed', 'legitimate_interest_review', 'consent_recorded'])
+}).and(zod.object({
+  "id": zod.string(),
+  "score": zod.number().int(),
+  "scoreReasons": zod.array(zod.string()),
+  "status": zod.string(),
+  "provenance": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "history": zod.array(zod.object({
+  "id": zod.string(),
+  "action": zod.string(),
+  "detail": zod.string(),
+  "createdAt": zod.string()
+}))
+}))
+
+
 export const importLeadsBodyCsvMax = 1000000;
 
 

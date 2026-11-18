@@ -27,3 +27,7 @@ Paid email/AI services, own mail server, guessing addresses, open/click tracking
 
 ## Progress 2026-11-18: step B built in Replit (not yet pushed)
 Mailbox connection (Gmail chosen by owner), test-code sender verification, approval by hash. Nothing sends to leads. Needs: MAIL_ENCRYPTION_KEY in the owner's .env, migration 005_mailbox.sql, rebuilds. Step C next (website analysis, contact discovery, background sending, opt-out sync, caps).
+
+## Progress 2026-11-18: C1 built (not yet pushed)
+"Find contact email" on a lead with a website and no inbox: reads up to 4 public pages of the company's own site (robots.txt respected, same-site redirects only, public addresses only), lists general inboxes on that domain with the page seen on; owner clicks "Use this address". No database change. Owner said the PECR sole-trader rule is "guidelines not law": treat as a visible warning the owner decides on (C2), keep unsubscribe, postal address and suppression always.
+Next: C2 (real sending, daily cap 20 default, needs public URL for unsubscribe), C3 (opt-outs).

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Ban, CheckCircle2, ExternalLink, PhoneOutgoing, Trash2, XCircle } from "lucide-react";
-import { useDeleteLead, useUpdateLead, type Lead, type LeadUpdateLegalBasis, type LeadUpdateStatus } from "@workspace/api-client-react";
+import { Ban, CheckCircle2, ExternalLink, PhoneOutgoing, Search, Trash2, XCircle } from "lucide-react";
+import { useDeleteLead, useFindLeadEmail, useSaveLeadEmail, useUpdateLead, type Lead, type LeadUpdateLegalBasis, type LeadUpdateStatus } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -17,10 +17,12 @@ export function LeadEditor({ lead, canEdit, onDeleted }: { lead: Lead; canEdit: 
   const [note, setNote] = useState("");
   const update = useUpdateLead();
   const del = useDeleteLead();
+  const find = useFindLeadEmail();
+  const saveEmail = useSaveLeadEmail();
   const refresh = useRefresh();
   const { toast } = useToast();
 
-  useEffect(() => { setEvidence(lead.evidence); setFit(lead.serviceFit); setLegal(lead.legalBasis); setNote(""); update.reset(); }, [lead.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setEvidence(lead.evidence); setFit(lead.serviceFit); setLegal(lead.legalBasis); setNote(""); update.reset(); find.reset(); saveEmail.reset(); }, [lead.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const checks: [string, boolean][] = [
     ["General inbox recorded", !!lead.email], ["Source URL", !!lead.sourceUrl], ["Industry", !!lead.industry], ["Location", !!lead.location],
@@ -51,6 +53,25 @@ export function LeadEditor({ lead, canEdit, onDeleted }: { lead: Lead; canEdit: 
         <p className="mt-1" data-testid="text-provenance">{lead.provenance}</p>
         {lead.sourceUrl && <a href={lead.sourceUrl} target="_blank" rel="noreferrer" className="mt-1 block truncate font-mono text-primary hover:underline dark:text-accent">{lead.sourceUrl}</a>}
       </div>
+      {canEdit && lead.website && !lead.email && (
+        <div className="space-y-2 rounded-lg border border-dashed border-input p-3" data-testid="panel-find-email">
+          <p className="text-sm font-semibold">No inbox recorded yet</p>
+          <p className="text-xs text-muted-foreground">Reads up to four public pages of this company's own website (home, contact, about) and lists any general inbox they publish, such as info@. It never guesses an address and respects the site's robots.txt.</p>
+          <Button type="button" variant="outline" disabled={find.isPending} onClick={() => find.mutate({ id: lead.id })} data-testid="button-find-email"><Search className="mr-1.5 h-4 w-4" />{find.isPending ? "Reading website…" : "Find contact email"}</Button>
+          <InlineError error={find.error ?? saveEmail.error} />
+          {find.data && (
+            <div className="space-y-2 text-sm" data-testid="find-email-result">
+              <p>{find.data.note}{find.data.ignoredPersonal > 0 ? ` ${find.data.ignoredPersonal} personal-looking address${find.data.ignoredPersonal === 1 ? " was" : "es were"} ignored.` : ""}</p>
+              {find.data.candidates.map((c) => (
+                <div key={c.email} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted p-2">
+                  <div className="min-w-0"><p className="break-all font-mono text-xs">{c.email}</p><a href={c.pageUrl} target="_blank" rel="noreferrer" className="block truncate text-xs text-primary hover:underline dark:text-accent">Seen on {c.pageUrl}</a></div>
+                  <Button type="button" size="sm" disabled={saveEmail.isPending} onClick={() => saveEmail.mutate({ id: lead.id, data: { email: c.email, pageUrl: c.pageUrl } }, { onSuccess: () => { refresh.workspace(); refresh.previews(); toast({ title: "Inbox saved", description: c.email }); } })} data-testid="button-use-email">Use this address</Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {lead.scoreReasons.length > 0 && (
         <div>
           <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Why this score</p>

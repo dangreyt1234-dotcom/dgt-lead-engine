@@ -112,6 +112,33 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Result' }
+  /leads/{id}/find-email:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: findLeadEmail
+      responses:
+        '200':
+          description: Reads a few public pages of the company's own website and lists published general inboxes. Saves nothing.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactSearch' }
+  /leads/{id}/contact-email:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: saveLeadEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveLeadEmailInput' }
+      responses:
+        '200':
+          description: Saves a found general inbox on the lead, with the page it came from recorded as evidence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lead' }
   /imports:
     post:
       operationId: importLeads
@@ -469,6 +496,26 @@ components:
             createdAt: { type: string }
             updatedAt: { type: string }
             history: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+    ContactCandidate:
+      type: object
+      required: [email, pageUrl]
+      properties:
+        email: { type: string }
+        pageUrl: { type: string }
+    ContactSearch:
+      type: object
+      required: [candidates, pagesRead, ignoredPersonal, note]
+      properties:
+        candidates: { type: array, items: { $ref: '#/components/schemas/ContactCandidate' } }
+        pagesRead: { type: integer }
+        ignoredPersonal: { type: integer }
+        note: { type: string }
+    SaveLeadEmailInput:
+      type: object
+      required: [email, pageUrl]
+      properties:
+        email: { type: string, maxLength: 254 }
+        pageUrl: { type: string, maxLength: 1000 }
     ImportInput:
       type: object
       required: [csv, dryRun, legacy]

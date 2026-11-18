@@ -15,6 +15,7 @@ import {
   RecordCampaignActivityParams, RecordCampaignActivityBody, RecordCampaignActivityResponse,
   GetSourceStatusesResponse, SearchPublicSourcesBody, SearchPublicSourcesResponse,
   ImportSourceLeadBody, ImportSourceLeadResponse,
+  FindLeadEmailParams, FindLeadEmailResponse, SaveLeadEmailParams, SaveLeadEmailBody, SaveLeadEmailResponse,
   SaveMailboxBody, SaveMailboxResponse, GetMailboxResponse, VerifyMailboxBody, VerifyMailboxResponse, SendMailboxTestResponse, DeleteMailboxResponse,
   ApproveCampaignParams, ApproveCampaignResponse, RevokeCampaignApprovalParams, RevokeCampaignApprovalResponse,
 } from "@workspace/api-zod";
@@ -22,9 +23,10 @@ import { inWorkspace, members, type Permission, type Context } from "../domain/w
 import { audit, hash, now, DomainError, summary } from "../domain/model";
 import { analyse } from "../domain/analysis";
 import { recordExternalActivity, approveCampaign, revokeApproval, approvalCurrent } from "../domain/campaigns";
+import { findContactEmails, acceptContactEmail } from "../domain/contact-finder";
 import { getMailbox, saveMailbox, deleteMailbox, sendVerificationCode, verifyCode, isSenderVerified } from "../domain/mailbox";
 import { suggestDraft } from "../domain/draft";
-import { addLead, cleanLead, updateLead, importCsv, suppress, eligible, validateUrl, exportCsv, scoreLead } from "../domain/leads";
+import { addLead, cleanLead, updateLead, importCsv, suppress, eligible, validateUrl, exportCsv, scoreLead, setLeadEmail } from "../domain/leads";
 import { getSourceStatuses, searchPublicSources, importPublicCandidate } from "../domain/source-catalog";
 import { rateLimitStore, workspaceRateLimitKey } from "../lib/rateLimit";
 
@@ -100,6 +102,19 @@ router.post("/leads", run("write", (ctx, req, res) => {
 router.patch("/leads/:id", run("write", (ctx, req, res) => {
   const { id } = UpdateLeadParams.parse(req.params);
   res.json(UpdateLeadResponse.parse(updateLead(ctx.doc, id, UpdateLeadBody.parse(req.body))));
+}));
+router.post("/leads/:id/find-email", run("write", async (ctx, req, res) => {
+  const { id } = FindLeadEmailParams.parse(req.params);
+  const lead = ctx.doc.leads.find(l => l.id === id);
+  if (!lead) throw new DomainError("Lead not found in your workspace.", 404);
+  res.json(FindLeadEmailResponse.parse(await findContactEmails(lead.website)));
+}));
+router.post("/leads/:id/contact-email", run("write", (ctx, req, res) => {
+  const { id } = SaveLeadEmailParams.parse(req.params);
+  const input = SaveLeadEmailBody.parse(req.body);
+  const lead = ctx.doc.leads.find(l => l.id === id);
+  if (!lead) throw new DomainError("Lead not found in your workspace.", 404);
+  res.json(SaveLeadEmailResponse.parse(setLeadEmail(ctx.doc, id, acceptContactEmail(lead.website, input.email), input.pageUrl)));
 }));
 router.delete("/leads/:id", run("write", (ctx, req, res) => {
   const { id } = DeleteLeadParams.parse(req.params);

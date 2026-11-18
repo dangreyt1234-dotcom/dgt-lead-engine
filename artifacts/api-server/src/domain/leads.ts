@@ -142,3 +142,18 @@ export function exportCsv(leads: Lead[]): string {
   };
   return "\uFEFF" + [cols.join(","), ...leads.map(l => cols.map(c => escape(l[c])).join(","))].join("\r\n");
 }
+
+/** Records a general inbox found on the company's own site, with the page it came from kept as evidence. */
+export function setLeadEmail(doc: Document, id: string, email: string, pageUrl: string): Lead {
+  const lead = doc.leads.find(l => l.id === id);
+  if (!lead) throw new DomainError("Lead not found in your workspace.", 404);
+  validateUrl(pageUrl, "Page URL");
+  if (isSuppressed(doc, email)) throw new DomainError("This address is on your suppression list and cannot be used.", 409);
+  if (doc.leads.some(l => l.id !== id && l.email && l.email.toLowerCase() === email)) throw new DomainError("Another lead in your workspace already uses this address.", 409);
+  lead.email = email;
+  lead.evidence = `${lead.evidence}\nContact email ${email} published at ${pageUrl}`.slice(0, 4000);
+  Object.assign(lead, scoreLead(lead, doc), { updatedAt: now() });
+  lead.history.unshift(audit(doc, "Contact email found on company site", lead.id));
+  lead.history = lead.history.slice(0, 50);
+  return lead;
+}

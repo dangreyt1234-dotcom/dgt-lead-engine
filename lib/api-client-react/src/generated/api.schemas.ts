@@ -128,6 +128,25 @@ export type Lead = LeadInput & {
   history: AuditEntry[];
 };
 
+export interface ContactCandidate {
+  email: string;
+  pageUrl: string;
+}
+
+export interface ContactSearch {
+  candidates: ContactCandidate[];
+  pagesRead: number;
+  ignoredPersonal: number;
+  note: string;
+}
+
+export interface SaveLeadEmailInput {
+  /** @maxLength 254 */
+  email: string;
+  /** @maxLength 1000 */
+  pageUrl: string;
+}
+
 export interface ImportInput {
   /** @maxLength 1000000 */
   csv: string;
