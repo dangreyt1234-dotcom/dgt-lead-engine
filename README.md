@@ -206,7 +206,7 @@ Supported public sources:
 
 | Source | What it can provide | Limits and attribution |
 | --- | --- | --- |
-| OpenStreetMap regional extracts | Business names, map categories, locations, and only public general-inbox/website tags present in the extract | Owner must provide an extract and normalized CSV. Data is under ODbL 1.0; attribute OpenStreetMap contributors and review share-alike obligations. Coverage varies by area. |
+| OpenStreetMap regional extracts | Business names, map categories, locations, and only public general-inbox/website tags present in the extract | Owner downloads a regional `.osm.pbf` extract and loads it directly with `source:import` (a normalized CSV also works). Data is under ODbL 1.0; attribute OpenStreetMap contributors and review share-alike obligations. Coverage varies by area. |
 | Companies House Free Company Data Product | Live UK company names, registration numbers, SIC descriptions and registered-office location | Monthly snapshot; no general business email and no proof of prospect fit. Preserve source links and follow its current Open Government Licence terms. |
 | USAspending.gov award records | US federal award recipients with award references, recipient locations and available NAICS descriptions | Recipients of federal awards only, not a complete business directory. Award descriptions and records are not independently verified. |
 | US Census County Business Patterns | US establishment, employment and payroll aggregates by industry/geography | Market context only; these figures never become company leads. Display the reference year and Census citation. |

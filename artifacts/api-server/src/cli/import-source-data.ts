@@ -5,6 +5,7 @@ import { parse as parseCsv } from "csv-parse";
 import { pool } from "@workspace/db";
 import { isGeneralBusinessInbox } from "../domain/leads";
 import type { CatalogSourceKey, LeadSourceKey } from "../domain/source-catalog";
+import { readOsmPbf } from "./osm-pbf";
 
 type CompanyRecord = {
   sourceRecordId: string; company: string; industry: string; countryCode: "GB" | "US";
@@ -52,7 +53,7 @@ Examples:
   pnpm --filter @workspace/api-server run source:import -- --source=usaspending --file=/private/data/award-recipients.csv --version=fy2026-q4
   pnpm --filter @workspace/api-server run source:import -- --source=census_cbp --file=/private/data/cbp.csv --version=2023
 
-OSM accepts a normalized CSV exported from an owner-controlled regional extract. Supported columns include id/@id/osm_id,
+OSM accepts the regional .osm.pbf file as downloaded (for example from download.geofabrik.de or extract.bbbike.org), or a normalized CSV exported from an owner-controlled regional extract. Supported columns include id/@id/osm_id,
 name, shop/amenity/office/craft/tourism, addr:city, addr:state/addr:county, addr:postcode,
 website/contact:website, email/contact:email, lat, lon and timestamp. No shared Overpass endpoint is used.
 The other sources accept their official CSV headers. This process streams rows and keeps files outside the repository.`);
@@ -394,7 +395,9 @@ async function main() {
   const metricBatch: MarketMetric[] = [];
   try {
     snapshotId = await beginSnapshot(source, version);
-    const parser = createReadStream(file).pipe(parseCsv({ columns: true, bom: true, skip_empty_lines: true, relax_quotes: true, relax_column_count: true }));
+    const isPbf = /\.pbf$/i.test(file);
+    if (isPbf && source !== "osm") throw new Error(".pbf files can only be used with --source=osm.");
+    const parser = isPbf ? readOsmPbf(file) : createReadStream(file).pipe(parseCsv({ columns: true, bom: true, skip_empty_lines: true, relax_quotes: true, relax_column_count: true }));
     for await (const value of parser) {
       if (seen >= maxRows) throw new Error(`Import stopped at the configured ${maxRows.toLocaleString()} row limit; the previous published snapshot remains active.`);
       seen++;
