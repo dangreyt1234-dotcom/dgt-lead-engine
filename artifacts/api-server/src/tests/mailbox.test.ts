@@ -113,3 +113,20 @@ test("approval needs a verified mailbox, sender details and an eligible recipien
   doc.leads[0]!.status = "rejected";
   assert.throws(() => approveCampaign(doc, "c1", true), /No eligible/);
 });
+
+test("saving inside the locked workspace transaction does not hang", async () => {
+  const { inWorkspace } = await import("../domain/workspace-store");
+  const subject = `lock-test-${randomUUID()}`;
+  const deps0 = { ...deps }; deps.lookup = async () => ["93.184.216.34"];
+  let wid = "";
+  try {
+    const status = await Promise.race([
+      inWorkspace(subject, "owner", async ctx => { wid = ctx.id; return saveMailbox(ctx.id, input, ctx.client); }),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("save hung")), 5000)),
+    ]);
+    assert.equal(status.configured, true);
+  } finally {
+    Object.assign(deps, deps0);
+    if (wid) await pool.query("DELETE FROM dgt_workspaces WHERE id=$1", [wid]);
+  }
+});

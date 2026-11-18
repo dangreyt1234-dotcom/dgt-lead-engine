@@ -81,8 +81,9 @@ async function publicAddress(host: string): Promise<string> {
 
 type Row = { from_email: string; smtp_host: string; smtp_port: number; username: string; password_enc: string; verified_at: Date | null; code_hash: string | null; code_expires_at: Date | null; code_sent_at: Date | null };
 
-async function load(workspaceId: string): Promise<Row | undefined> {
-  const { rows } = await pool.query<Row>("SELECT from_email,smtp_host,smtp_port,username,password_enc,verified_at,code_hash,code_expires_at,code_sent_at FROM dgt_mailboxes WHERE workspace_id=$1", [workspaceId]);
+type Q = { query: typeof pool.query };
+async function load(workspaceId: string, q: Q = pool): Promise<Row | undefined> {
+  const { rows } = await (q as typeof pool).query<Row>("SELECT from_email,smtp_host,smtp_port,username,password_enc,verified_at,code_hash,code_expires_at,code_sent_at FROM dgt_mailboxes WHERE workspace_id=$1", [workspaceId]);
   return rows[0];
 }
 function status(row: Row | undefined): MailboxStatus {
@@ -93,28 +94,29 @@ function status(row: Row | undefined): MailboxStatus {
     codePending: Boolean(row.code_hash && row.code_expires_at && row.code_expires_at.getTime() > Date.now()),
   };
 }
-export async function getMailbox(workspaceId: string) { return status(await load(workspaceId)); }
+export async function getMailbox(workspaceId: string, q: Q = pool) { return status(await load(workspaceId, q)); }
 export async function isSenderVerified(workspaceId: string) { return Boolean((await load(workspaceId))?.verified_at); }
 
-export async function saveMailbox(workspaceId: string, input: MailboxInput) {
+/** `q` must be the request transaction client: the workspace row is locked there, so a separate connection would wait forever on the foreign key. */
+export async function saveMailbox(workspaceId: string, input: MailboxInput, q: Q = pool) {
   const fromEmail = input.fromEmail.trim().toLowerCase();
   const smtpHost = input.smtpHost.trim().toLowerCase();
   const username = input.username.trim();
   if (!EMAIL.test(fromEmail)) throw new DomainError("Enter a valid sender email address.");
   if (!SMTP_PORTS.includes(input.smtpPort)) throw new DomainError("Use port 465 (secure) or 587 (STARTTLS). Ports 25 and 2525 are also accepted.");
   await publicAddress(smtpHost);
-  const existing = await load(workspaceId);
+  const existing = await load(workspaceId, q);
   const password = input.password?.trim();
   if (!password && !existing) throw new DomainError("Enter the mailbox password (for Gmail, an app password).");
   const enc = password ? encryptSecret(password, workspaceId) : existing!.password_enc;
-  await pool.query(
+  await (q as typeof pool).query(
     `INSERT INTO dgt_mailboxes(workspace_id,from_email,smtp_host,smtp_port,username,password_enc)
      VALUES($1,$2,$3,$4,$5,$6)
      ON CONFLICT(workspace_id) DO UPDATE SET from_email=$2, smtp_host=$3, smtp_port=$4, username=$5, password_enc=$6,
        verified_at=NULL, code_hash=NULL, code_expires_at=NULL, code_attempts=0, code_sent_at=NULL, updated_at=now()`,
     [workspaceId, fromEmail, smtpHost, input.smtpPort, username, enc],
   );
-  return getMailbox(workspaceId);
+  return getMailbox(workspaceId, q);
 }
 export async function deleteMailbox(workspaceId: string) {
   await pool.query("DELETE FROM dgt_mailboxes WHERE workspace_id=$1", [workspaceId]);

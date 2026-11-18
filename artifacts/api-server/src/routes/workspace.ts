@@ -145,7 +145,7 @@ router.get("/mailbox", run("owner", async (ctx, _req, res) => { res.json(GetMail
 router.put("/mailbox", run("owner", async (ctx, req, res) => {
   const input = SaveMailboxBody.parse(req.body);
   audit(ctx.doc, "Mailbox connection saved", "Password stored encrypted; verification reset");
-  res.json(SaveMailboxResponse.parse(await saveMailbox(ctx.id, input)));
+  res.json(SaveMailboxResponse.parse(await saveMailbox(ctx.id, input, ctx.client)));
 }));
 router.delete("/mailbox", run("owner", async (ctx, _req, res) => {
   await deleteMailbox(ctx.id);
