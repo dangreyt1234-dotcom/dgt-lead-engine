@@ -11,6 +11,7 @@ export * from './auditEntry';
 export * from './autopilotInput';
 export * from './autopilotReady';
 export * from './autopilotResult';
+export * from './autopilotResultSkippedItem';
 export * from './campaign';
 export * from './campaignActivityInput';
 export * from './campaignActivityInputConfirmation';

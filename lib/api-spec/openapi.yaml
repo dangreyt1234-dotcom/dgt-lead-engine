@@ -546,8 +546,17 @@ components:
         companyTypeUnconfirmed: { type: boolean }
     AutopilotResult:
       type: object
-      required: [ready, searched, alreadyHave, noEmailPublished, failed, message]
+      required: [ready, searched, alreadyHave, noEmailPublished, failed, skipped, message]
       properties:
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [company, website, reason]
+            properties:
+              company: { type: string }
+              website: { type: string }
+              reason: { type: string }
         ready: { type: array, items: { $ref: '#/components/schemas/AutopilotReady' } }
         searched: { type: integer }
         alreadyHave: { type: integer }

@@ -162,13 +162,13 @@ router.post("/autopilot", async (req, res) => {
       if (!sources.length) throw new DomainError("No company data is loaded yet. Load a map file (such as your East Sussex extract) first, then run Autopilot.", 409);
       const all: Candidate[] = [];
       for (const region of ctx.doc.analysis.regions) {
-        const found = await searchPublicSources(ctx.client, ctx.doc.analysis, { region, sources, limit: 100, includeWeak: false }, ctx.doc.profile).catch(() => null);
+        const found = await searchPublicSources(ctx.client, ctx.doc.analysis, { region, sources, limit: 100, includeWeak: true }, ctx.doc.profile).catch(() => null);
         for (const r of found?.results ?? []) all.push({ id: r.id, company: r.company, website: r.website, email: r.email, location: r.location, qualityScore: r.qualityScore });
       }
       return { searched: all.length, ...pickCandidates(ctx.doc, all) };
     });
     // 2) Read websites (no lock held)
-    const { found, noEmail } = await findEmails(plan.picked);
+    const { found, noEmail, skipped } = await findEmails(plan.picked);
     // 3) Save leads and drafts
     const result = await inWorkspace(subject, "write", async ctx => {
       const { ready, failed } = await prepareDrafts(ctx.doc, found, async id => importPublicCandidate(ctx.client, ctx.doc, [id]));
@@ -178,7 +178,7 @@ router.post("/autopilot", async (req, res) => {
     const message = result.ready.length
       ? `${result.ready.length} tailored email${result.ready.length === 1 ? " is" : "s are"} ready for you to look at. Nothing has been sent.`
       : plan.searched ? "No company had a public contact inbox on its website this time. Try again after loading more data or widening your business description." : "No matching companies were found in your loaded data. Check your business description.";
-    res.json(RunAutopilotResponse.parse({ ready: result.ready, searched: plan.searched, alreadyHave: plan.skips.alreadyHave, noEmailPublished: noEmail + plan.skips.noWebsiteOrEmail, failed: result.failed, message }));
+    res.json(RunAutopilotResponse.parse({ ready: result.ready, searched: plan.searched, alreadyHave: plan.skips.alreadyHave, noEmailPublished: noEmail + plan.skips.noWebsiteOrEmail, failed: result.failed, skipped, message }));
   } finally { autopilotRunning.delete(subject); }
 });
 router.post("/campaigns", run("write", (ctx, req, res) => {

@@ -534,6 +534,11 @@ export const RunAutopilotBody = zod.object({
 })
 
 export const RunAutopilotResponse = zod.object({
+  "skipped": zod.array(zod.object({
+  "company": zod.string(),
+  "website": zod.string(),
+  "reason": zod.string()
+})),
   "ready": zod.array(zod.object({
   "leadId": zod.string(),
   "company": zod.string(),

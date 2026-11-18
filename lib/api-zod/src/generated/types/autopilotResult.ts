@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { AutopilotReady } from './autopilotReady';
+import type { AutopilotResultSkippedItem } from './autopilotResultSkippedItem';
 
 export interface AutopilotResult {
+  skipped: AutopilotResultSkippedItem[];
   ready: AutopilotReady[];
   searched: number;
   alreadyHave: number;

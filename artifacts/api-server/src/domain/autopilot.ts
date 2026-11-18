@@ -7,13 +7,14 @@ import { acceptContactEmail, findContactEmails, type PageFetcher } from "./conta
 import { suggestDraft } from "./draft";
 
 export const MAX_READY = 10;       // emails prepared per run
-const MAX_SITES = 14;              // websites read per run
-const DEADLINE_MS = 75_000;
-const CONCURRENCY = 3;
+const MAX_SITES = 30;              // websites read per run
+const DEADLINE_MS = 80_000;
+const CONCURRENCY = 5;
 const limitedCompany = /\b(ltd|limited|llp|plc|inc|llc|corp|corporation|co\.)\b/i;
 export const looksLikeLimitedCompany = (name: string) => limitedCompany.test(name);
 
 export type Candidate = { id: string; company: string; website: string; email: string; location: string; qualityScore: number };
+export type Skipped = { company: string; website: string; reason: string };
 export type Found = { candidate: Candidate; email: string; pageUrl: string };
 export type Skips = { alreadyHave: number; noWebsiteOrEmail: number; noEmailPublished: number; failed: number };
 
@@ -44,8 +45,8 @@ export function pickCandidates(doc: Document, results: Candidate[]): { picked: C
 }
 
 /** Reads websites outside any database lock. Never guesses addresses. */
-export async function findEmails(picked: Candidate[], fetcher?: PageFetcher, deadlineMs = DEADLINE_MS): Promise<{ found: Found[]; noEmail: number }> {
-  const found: Found[] = []; let noEmail = 0; let next = 0;
+export async function findEmails(picked: Candidate[], fetcher?: PageFetcher, deadlineMs = DEADLINE_MS): Promise<{ found: Found[]; noEmail: number; skipped: Skipped[] }> {
+  const found: Found[] = []; const skipped: Skipped[] = []; let noEmail = 0; let next = 0;
   const stopAt = Date.now() + deadlineMs;
   const worker = async () => {
     while (next < picked.length && found.length < MAX_READY && Date.now() < stopAt) {
@@ -54,12 +55,12 @@ export async function findEmails(picked: Candidate[], fetcher?: PageFetcher, dea
       try {
         const r = await findContactEmails(c.website, fetcher);
         const hit = r.candidates[0];
-        if (hit) found.push({ candidate: c, email: acceptContactEmail(c.website, hit.email), pageUrl: hit.pageUrl }); else noEmail++;
-      } catch { noEmail++; }
+        if (hit) found.push({ candidate: c, email: acceptContactEmail(c.website, hit.email), pageUrl: hit.pageUrl }); else { noEmail++; skipped.push({ company: c.company, website: c.website, reason: r.ignoredPersonal ? "Only personal-looking addresses were published, so none were used. Try their contact page yourself." : r.pagesRead ? "No general email address is published on their site (often a contact form only)." : "Their website could not be read." }); }
+      } catch { noEmail++; skipped.push({ company: c.company, website: c.website, reason: "Their website could not be read." }); }
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  return { found: found.slice(0, MAX_READY), noEmail };
+  return { found: found.slice(0, MAX_READY), noEmail, skipped: skipped.slice(0, 30) };
 }
 
 export type Ready = { leadId: string; company: string; email: string; campaignId: string; companyTypeUnconfirmed: boolean };

@@ -159,7 +159,14 @@ export interface AutopilotReady {
   companyTypeUnconfirmed: boolean;
 }
 
+export type AutopilotResultSkippedItem = {
+  company: string;
+  website: string;
+  reason: string;
+};
+
 export interface AutopilotResult {
+  skipped: AutopilotResultSkippedItem[];
   ready: AutopilotReady[];
   searched: number;
   alreadyHave: number;

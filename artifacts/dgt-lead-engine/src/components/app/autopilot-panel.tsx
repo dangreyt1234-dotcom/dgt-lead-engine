@@ -40,6 +40,16 @@ export function AutopilotPanel({ canRun }: { canRun: boolean }) {
               ))}
             </ul>
           )}
+          {r.skipped.length > 0 && (
+            <div>
+              <p className="mb-1 text-sm font-semibold">Skipped, and why</p>
+              <ul className="divide-y divide-border rounded-lg border border-border">
+                {r.skipped.map((x, i) => (
+                  <li key={i} className="px-3 py-2 text-sm"><span className="block font-semibold">{x.company}</span><span className="block text-xs text-muted-foreground">{x.reason}</span>{x.website && <a href={x.website} target="_blank" rel="noreferrer noopener" className="text-xs text-primary underline dark:text-accent">{x.website}</a>}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {r.ready.length > 0 && <Link href="/campaigns" className="inline-block text-sm font-semibold text-primary underline-offset-2 hover:underline dark:text-accent">Review the drafts</Link>}
         </div>
       )}
