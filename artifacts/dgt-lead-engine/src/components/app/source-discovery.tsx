@@ -167,29 +167,6 @@ export function SourceDiscovery({ workspace, canEdit }: { workspace: WorkspaceSt
         </Panel>
       )}
 
-      {statuses.length > 0 && (
-        <Panel title="Dataset availability and attribution">
-          <div className="grid gap-2 sm:grid-cols-2">
-            {statuses.map((source) => (
-              <div key={source.sourceKey} className="rounded-lg border border-border p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold">{source.label}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-mono uppercase ${source.enabled ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{source.enabled ? "Loaded" : "Not loaded"}</span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{source.description}</p>
-                <p className="mt-2 text-xs leading-relaxed">{source.license}</p>
-                <a href={source.homepage} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">Dataset terms <ArrowUpRight className="h-3 w-3" /></a>
-                {source.enabled && <p className="mt-1 text-[11px] text-muted-foreground">Snapshot {source.version} · {formatCount(source.importedRows)} records · loaded {source.importedAt ? new Date(source.importedAt).toLocaleDateString() : "date unavailable"}</p>}
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <Globe2 className="h-3.5 w-3.5" />
-            OpenStreetMap data © OpenStreetMap contributors, available under ODbL.
-          </p>
-        </Panel>
-      )}
-
       {result && (
         <>
           <Panel title={`Company candidates · ${result.results.length}`}>
@@ -274,6 +251,29 @@ export function SourceDiscovery({ workspace, canEdit }: { workspace: WorkspaceSt
           </Panel>
 
         </>
+      )}
+
+      {statuses.length > 0 && (
+        <Panel title="Dataset availability and attribution">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {statuses.map((source) => (
+              <div key={source.sourceKey} className="rounded-lg border border-border p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold">{source.label}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-mono uppercase ${source.enabled ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{source.enabled ? "Loaded" : "Not loaded"}</span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{source.description}</p>
+                <p className="mt-2 text-xs leading-relaxed">{source.license}</p>
+                <a href={source.homepage} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">Dataset terms <ArrowUpRight className="h-3 w-3" /></a>
+                {source.enabled && <p className="mt-1 text-[11px] text-muted-foreground">Snapshot {source.version} · {formatCount(source.importedRows)} records · loaded {source.importedAt ? new Date(source.importedAt).toLocaleDateString() : "date unavailable"}</p>}
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <Globe2 className="h-3.5 w-3.5" />
+            OpenStreetMap data © OpenStreetMap contributors, available under ODbL.
+          </p>
+        </Panel>
       )}
     </div>
   );
