@@ -18,6 +18,11 @@ export type Skipped = { company: string; website: string; reason: string };
 export type Found = { candidate: Candidate; email: string; pageUrl: string };
 export type Skips = { alreadyHave: number; noWebsiteOrEmail: number; noEmailPublished: number; failed: number };
 
+// Business types worth emailing when the owner sells to freelancers, studios, agencies, consultants and coaches.
+const CREATIVE_TYPES = ["design", "designer", "studio", "agency", "advertising", "marketing", "web", "digital", "creative", "copywriting", "copywriter", "consulting", "consultant", "coaching", "coach", "photography", "video", "media", "software", "developer", "freelance", "branding"];
+// High-street and hospitality businesses are never a fit for that audience.
+const HIGH_STREET_EXCLUDES = ["hairdresser", "hair", "barber", "beauty", "salon", "nails", "spa", "shop", "store", "cafe", "bar", "pub", "restaurant", "takeaway", "bakery", "florist", "butcher", "gift", "farm"];
+
 /** Makes sure targeting exists and is confirmed, without discarding anything the owner already chose. */
 export function prepareTargeting(doc: Document) {
   if (doc.profile.name.trim().length < 2 || `${doc.profile.description}${doc.profile.services}${doc.profile.icp}`.trim().length < 20) {
@@ -26,6 +31,11 @@ export function prepareTargeting(doc: Document) {
   if (!doc.analysis.industries.length) {
     const fresh = analyse(doc.profile);
     doc.analysis = { ...fresh, companyTypes: doc.analysis.companyTypes ?? [], excludeTerms: doc.analysis.excludeTerms ?? [] };
+  }
+  const text = `${doc.profile.description} ${doc.profile.services} ${doc.profile.icp}`.toLowerCase();
+  if (!(doc.analysis.companyTypes ?? []).length && /freelanc|agenc|studio|consult|coach|copywrit|designer/.test(text)) {
+    doc.analysis.companyTypes = CREATIVE_TYPES;
+    doc.analysis.excludeTerms = [...new Set([...(doc.analysis.excludeTerms ?? []), ...HIGH_STREET_EXCLUDES.filter(t => !new RegExp(`\\b${t}`).test(text))])];
   }
   doc.analysis.confirmed = true;
 }

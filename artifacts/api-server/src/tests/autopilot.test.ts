@@ -20,7 +20,7 @@ test("autopilot needs a described business, and confirms targeting without disca
   prepareTargeting(doc);
   assert.equal(doc.analysis.confirmed, true);
   assert.ok(doc.analysis.industries.length > 0);
-  assert.deepEqual(doc.analysis.excludeTerms, ["pub"]);
+  assert.ok(doc.analysis.excludeTerms?.includes("pub"));
 });
 
 test("existing leads, suppressed addresses and companies with no way to find an inbox are skipped, best first", () => {
@@ -52,4 +52,12 @@ test("ready drafts are qualified, tailored, flagged for unconfirmed company type
   assert.equal(looksLikeLimitedCompany("Acme Limited"), true); assert.equal(looksLikeLimitedCompany("Joe Bloggs"), false);
   const bad = await prepareDrafts(doc, [mk("9", "X", "info@9.example")], async () => { throw new Error("gone"); });
   assert.equal(bad.failed, 1);
+});
+
+test("prepareTargeting sets creative-business types and excludes high-street shops for freelancer audiences", () => {
+  const doc = emptyDocument();
+  doc.profile = { ...doc.profile, name: "DGT", description: "Templates for freelancers", services: "Scope and change request templates", icp: "Freelancers, small agencies, consultants and coaches" };
+  prepareTargeting(doc);
+  assert.ok(doc.analysis.companyTypes?.includes("studio"));
+  assert.ok(doc.analysis.excludeTerms?.includes("hair") && doc.analysis.excludeTerms?.includes("shop"));
 });

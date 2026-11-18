@@ -162,7 +162,7 @@ router.post("/autopilot", async (req, res) => {
       if (!sources.length) throw new DomainError("No company data is loaded yet. Load a map file (such as your East Sussex extract) first, then run Autopilot.", 409);
       const all: Candidate[] = [];
       for (const region of ctx.doc.analysis.regions) {
-        const found = await searchPublicSources(ctx.client, ctx.doc.analysis, { region, sources, limit: 100, includeWeak: true }, ctx.doc.profile).catch(() => null);
+        const found = await searchPublicSources(ctx.client, ctx.doc.analysis, { region, sources, limit: 100, includeWeak: false }, ctx.doc.profile).catch(() => null);
         for (const r of found?.results ?? []) all.push({ id: r.id, company: r.company, website: r.website, email: r.email, location: r.location, qualityScore: r.qualityScore });
       }
       return { searched: all.length, ...pickCandidates(ctx.doc, all) };
