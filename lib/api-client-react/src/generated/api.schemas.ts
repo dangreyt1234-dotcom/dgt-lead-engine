@@ -338,6 +338,18 @@ export type Campaign = CampaignInput & {
   history: AuditEntry[];
 };
 
+export interface SuggestDraftInput {
+  leadId: string;
+}
+
+export interface SuggestedDraft {
+  name: string;
+  subject: string;
+  body: string;
+  basis: string[];
+  warnings: string[];
+}
+
 export interface CampaignPreview {
   subject: string;
   body: string;

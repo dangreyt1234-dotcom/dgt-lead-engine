@@ -49,6 +49,8 @@ import type {
   SourceSearchInput,
   SourceSearchResponse,
   SourceStatusesResponse,
+  SuggestDraftInput,
+  SuggestedDraft,
   SuppressionInput,
   WorkspaceState
 } from './api.schemas';
@@ -1238,6 +1240,88 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getSaveCampaignMutationOptions(options), queryClient);
+    }
+
+export const getSuggestCampaignDraftUrl = () => {
+
+
+
+
+  return `/api/campaigns/suggest`
+}
+
+export const suggestCampaignDraft = async (suggestDraftInput: SuggestDraftInput, options?: Parameters<typeof customFetch>[1]): Promise<SuggestedDraft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SuggestedDraft>(getSuggestCampaignDraftUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(suggestDraftInput)
+  }
+);}
+
+
+
+
+
+export const getSuggestCampaignDraftMutationKey = () => ['suggestCampaignDraft'] as const;
+
+export const getSuggestCampaignDraftMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestCampaignDraft>>, TError,SuggestCampaignDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof suggestCampaignDraft>>, TError,SuggestCampaignDraftMutationVariables, TContext> => {
+
+const mutationKey = getSuggestCampaignDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof suggestCampaignDraft>>, SuggestCampaignDraftMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  suggestCampaignDraft(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuggestCampaignDraftMutationResult = NonNullable<Awaited<ReturnType<typeof suggestCampaignDraft>>>
+    export type SuggestCampaignDraftMutationBody = BodyType<SuggestDraftInput>
+    export type SuggestCampaignDraftMutationError = ErrorType<unknown>
+    export type SuggestCampaignDraftMutationVariables = {data: BodyType<SuggestDraftInput>}
+
+    export const useSuggestCampaignDraft = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestCampaignDraft>>, TError,SuggestCampaignDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof suggestCampaignDraft>>,
+        TError,
+        SuggestCampaignDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuggestCampaignDraftMutationOptions(options), queryClient);
     }
 
 export const getPreviewCampaignUrl = (id: string,) => {

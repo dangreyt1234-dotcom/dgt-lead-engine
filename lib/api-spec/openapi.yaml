@@ -177,6 +177,20 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Campaign' }
+  /campaigns/suggest:
+    post:
+      operationId: suggestCampaignDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SuggestDraftInput' }
+      responses:
+        '200':
+          description: Editable suggested draft built only from saved profile and lead evidence; nothing is saved or sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuggestedDraft' }
   /campaigns/{id}/preview:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
@@ -526,6 +540,20 @@ components:
             status: { type: string }
             createdAt: { type: string }
             history: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+    SuggestDraftInput:
+      type: object
+      required: [leadId]
+      properties:
+        leadId: { type: string, format: uuid }
+    SuggestedDraft:
+      type: object
+      required: [name, subject, body, basis, warnings]
+      properties:
+        name: { type: string }
+        subject: { type: string }
+        body: { type: string }
+        basis: { type: array, items: { type: string } }
+        warnings: { type: array, items: { type: string } }
     CampaignPreview:
       type: object
       required: [subject, body, eligible, excluded, sendingEnabled, warnings]

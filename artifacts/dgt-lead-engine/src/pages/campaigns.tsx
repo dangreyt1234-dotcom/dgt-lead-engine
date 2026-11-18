@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { AlertTriangle, Mail, Trash2 } from "lucide-react";
-import { getPreviewCampaignQueryKey, useDeleteCampaign, usePreviewCampaign, useSaveCampaign, useRecordCampaignActivity, type Campaign } from "@workspace/api-client-react";
+import { getPreviewCampaignQueryKey, useDeleteCampaign, usePreviewCampaign, useSaveCampaign, useSuggestCampaignDraft, useRecordCampaignActivity, type Campaign } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -74,6 +74,8 @@ export default function Campaigns() {
   const [ids, setIds] = useState<string[]>([]);
   const [selId, setSelId] = useState<string>();
   const save = useSaveCampaign();
+  const suggest = useSuggestCampaignDraft();
+  const [basis, setBasis] = useState<string[]>([]);
   const refresh = useRefresh();
   const { toast } = useToast();
   if (isLoading) return <PageSkeleton />;
@@ -84,6 +86,9 @@ export default function Campaigns() {
     e.preventDefault();
     save.mutate({ data: { name, subject, body, leadIds: ids } }, { onSuccess: (c) => { setName(""); setSubject(""); setBody(""); setIds([]); setSelId(c.id); refresh.workspace(); toast({ title: "Draft saved", description: "Preview shown below." }); } });
   };
+  const suggestFor = () => suggest.mutate({ data: { leadId: ids[0]! } }, {
+    onSuccess: (d) => { setName(d.name); setSubject(d.subject); setBody(d.body); setBasis([...d.basis, ...d.warnings]); toast({ title: "Draft suggested", description: "Read and edit it before saving. Nothing has been saved or sent." }); },
+  });
   return (
     <>
       <PageHeader eyebrow="Step 4" title="Campaign drafts">Write a message for qualified leads and preview exactly who is excluded and why. No email is sent — sending is disabled.</PageHeader>
@@ -108,6 +113,14 @@ export default function Campaigns() {
                 </ul>
               )}
             </div>
+            {canEdit && (
+              <div className="rounded-lg border border-dashed border-input p-3">
+                <Button type="button" variant="outline" disabled={ids.length !== 1 || suggest.isPending} onClick={suggestFor} data-testid="button-suggest-draft">{suggest.isPending ? "Writing…" : "Suggest a tailored draft"}</Button>
+                <p className="mt-2 text-xs text-muted-foreground">{ids.length === 1 ? "Writes an editable draft from your Business profile and this lead's reviewed notes. Free, built-in, nothing is sent." : "Tick exactly one qualified lead to write a company-specific draft."}</p>
+                <InlineError error={suggest.error} />
+                {basis.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground" data-testid="list-draft-basis">{basis.map((b) => <li key={b}>{b}</li>)}</ul>}
+              </div>
+            )}
             <InlineError error={save.error} />
             {canEdit && <Button type="submit" className="w-full" disabled={save.isPending || !ids.length} data-testid="button-save-campaign">{save.isPending ? "Saving…" : "Save draft & preview"}</Button>}
           </form>

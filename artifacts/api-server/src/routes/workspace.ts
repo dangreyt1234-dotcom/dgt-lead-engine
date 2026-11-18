@@ -7,7 +7,7 @@ import {
   GetWorkspaceResponse, SaveProfileBody, SaveProfileResponse, AnalyseBusinessResponse,
   SaveTargetsBody, SaveTargetsResponse, CreateLeadBody, CreateLeadResponse,
   UpdateLeadParams, UpdateLeadBody, UpdateLeadResponse, DeleteLeadParams,
-  ImportLeadsBody, ImportLeadsResponse, SaveCampaignBody, SaveCampaignResponse,
+  ImportLeadsBody, ImportLeadsResponse, SaveCampaignBody, SaveCampaignResponse, SuggestCampaignDraftBody, SuggestCampaignDraftResponse,
   PreviewCampaignParams, PreviewCampaignResponse, DeleteCampaignParams,
   AddSuppressionBody, SaveSettingsBody, SaveSettingsResponse, ApplyRetentionBody,
   AddMemberBody, AddMemberResponse, JoinWorkspaceBody, RemoveMemberParams,
@@ -20,6 +20,7 @@ import { inWorkspace, members, type Permission, type Context } from "../domain/w
 import { audit, hash, now, DomainError, summary } from "../domain/model";
 import { analyse } from "../domain/analysis";
 import { recordExternalActivity } from "../domain/campaigns";
+import { suggestDraft } from "../domain/draft";
 import { addLead, cleanLead, updateLead, importCsv, suppress, eligible, validateUrl, exportCsv, scoreLead } from "../domain/leads";
 import { getSourceStatuses, searchPublicSources, importPublicCandidate } from "../domain/source-catalog";
 import { rateLimitStore, workspaceRateLimitKey } from "../lib/rateLimit";
@@ -132,6 +133,10 @@ router.post("/campaigns", run("write", (ctx, req, res) => {
   const campaign = { ...input, id: randomUUID(), status: "draft", createdAt: now(), history: [audit(ctx.doc, "Campaign draft created", "No email sent")] };
   ctx.doc.campaigns.unshift(campaign);
   res.status(201).json(SaveCampaignResponse.parse(campaign));
+}));
+router.post("/campaigns/suggest", run("read", (ctx, req, res) => {
+  const { leadId } = SuggestCampaignDraftBody.parse(req.body);
+  res.json(SuggestCampaignDraftResponse.parse(suggestDraft(ctx.doc, leadId)));
 }));
 router.get("/campaigns/:id/preview", run("read", (ctx, req, res) => {
   const { id } = PreviewCampaignParams.parse(req.params);

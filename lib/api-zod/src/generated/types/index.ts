@@ -47,6 +47,8 @@ export * from './sourceSearchResult';
 export * from './sourceSearchResultCountryCode';
 export * from './sourceStatus';
 export * from './sourceStatusesResponse';
+export * from './suggestDraftInput';
+export * from './suggestedDraft';
 export * from './summary';
 export * from './suppression';
 export * from './suppressionInput';

@@ -692,6 +692,19 @@ export const SaveCampaignResponse = zod.object({
 }))
 
 
+export const SuggestCampaignDraftBody = zod.object({
+  "leadId": zod.string().uuid()
+})
+
+export const SuggestCampaignDraftResponse = zod.object({
+  "name": zod.string(),
+  "subject": zod.string(),
+  "body": zod.string(),
+  "basis": zod.array(zod.string()),
+  "warnings": zod.array(zod.string())
+})
+
+
 export const PreviewCampaignParams = zod.object({
   "id": zod.coerce.string()
 })
