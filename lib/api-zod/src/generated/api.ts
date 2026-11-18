@@ -136,7 +136,9 @@ export const GetWorkspaceResponse = zod.object({
   "action": zod.string(),
   "detail": zod.string(),
   "createdAt": zod.string()
-}))
+})),
+  "approvedAt": zod.string().optional(),
+  "approvedHash": zod.string().optional()
 }))),
   "suppressions": zod.array(zod.object({
   "id": zod.string(),
@@ -713,7 +715,9 @@ export const SaveCampaignResponse = zod.object({
   "action": zod.string(),
   "detail": zod.string(),
   "createdAt": zod.string()
-}))
+})),
+  "approvedAt": zod.string().optional(),
+  "approvedHash": zod.string().optional()
 }))
 
 
@@ -735,6 +739,9 @@ export const PreviewCampaignParams = zod.object({
 })
 
 export const PreviewCampaignResponse = zod.object({
+  "senderVerified": zod.boolean(),
+  "approvalCurrent": zod.boolean(),
+  "approvedAt": zod.string().optional(),
   "subject": zod.string(),
   "body": zod.string(),
   "eligible": zod.number().int(),
@@ -794,7 +801,155 @@ export const RecordCampaignActivityResponse = zod.object({
   "action": zod.string(),
   "detail": zod.string(),
   "createdAt": zod.string()
+})),
+  "approvedAt": zod.string().optional(),
+  "approvedHash": zod.string().optional()
 }))
+
+
+export const GetMailboxResponse = zod.object({
+  "configured": zod.boolean(),
+  "fromEmail": zod.string().optional(),
+  "smtpHost": zod.string().optional(),
+  "smtpPort": zod.number().int().optional(),
+  "username": zod.string().optional(),
+  "verified": zod.boolean(),
+  "verifiedAt": zod.string().optional(),
+  "codePending": zod.boolean()
+})
+
+
+export const saveMailboxBodyFromEmailMax = 254;
+
+export const saveMailboxBodySmtpHostMin = 3;
+export const saveMailboxBodySmtpHostMax = 253;
+
+export const saveMailboxBodyUsernameMax = 254;
+
+export const saveMailboxBodyPasswordMax = 200;
+
+
+
+export const SaveMailboxBody = zod.object({
+  "fromEmail": zod.string().email().max(saveMailboxBodyFromEmailMax),
+  "smtpHost": zod.string().min(saveMailboxBodySmtpHostMin).max(saveMailboxBodySmtpHostMax),
+  "smtpPort": zod.number().int(),
+  "username": zod.string().min(1).max(saveMailboxBodyUsernameMax),
+  "password": zod.string().max(saveMailboxBodyPasswordMax).optional()
+})
+
+export const SaveMailboxResponse = zod.object({
+  "configured": zod.boolean(),
+  "fromEmail": zod.string().optional(),
+  "smtpHost": zod.string().optional(),
+  "smtpPort": zod.number().int().optional(),
+  "username": zod.string().optional(),
+  "verified": zod.boolean(),
+  "verifiedAt": zod.string().optional(),
+  "codePending": zod.boolean()
+})
+
+
+export const DeleteMailboxResponse = zod.object({
+  "message": zod.string()
+})
+
+
+export const SendMailboxTestResponse = zod.object({
+  "message": zod.string()
+})
+
+
+export const verifyMailboxBodyCodeRegExp = new RegExp('^[0-9]{6}$');
+
+
+export const VerifyMailboxBody = zod.object({
+  "code": zod.string().regex(verifyMailboxBodyCodeRegExp)
+})
+
+export const VerifyMailboxResponse = zod.object({
+  "configured": zod.boolean(),
+  "fromEmail": zod.string().optional(),
+  "smtpHost": zod.string().optional(),
+  "smtpPort": zod.number().int().optional(),
+  "username": zod.string().optional(),
+  "verified": zod.boolean(),
+  "verifiedAt": zod.string().optional(),
+  "codePending": zod.boolean()
+})
+
+
+export const ApproveCampaignParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const approveCampaignResponseOneNameMin = 2;
+export const approveCampaignResponseOneNameMax = 200;
+
+export const approveCampaignResponseOneSubjectMin = 2;
+export const approveCampaignResponseOneSubjectMax = 300;
+
+export const approveCampaignResponseOneBodyMin = 10;
+export const approveCampaignResponseOneBodyMax = 10000;
+
+export const approveCampaignResponseOneLeadIdsMax = 500;
+
+
+
+export const ApproveCampaignResponse = zod.object({
+  "name": zod.string().min(approveCampaignResponseOneNameMin).max(approveCampaignResponseOneNameMax),
+  "subject": zod.string().min(approveCampaignResponseOneSubjectMin).max(approveCampaignResponseOneSubjectMax),
+  "body": zod.string().min(approveCampaignResponseOneBodyMin).max(approveCampaignResponseOneBodyMax),
+  "leadIds": zod.array(zod.string()).max(approveCampaignResponseOneLeadIdsMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.string(),
+  "history": zod.array(zod.object({
+  "id": zod.string(),
+  "action": zod.string(),
+  "detail": zod.string(),
+  "createdAt": zod.string()
+})),
+  "approvedAt": zod.string().optional(),
+  "approvedHash": zod.string().optional()
+}))
+
+
+export const RevokeCampaignApprovalParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const revokeCampaignApprovalResponseOneNameMin = 2;
+export const revokeCampaignApprovalResponseOneNameMax = 200;
+
+export const revokeCampaignApprovalResponseOneSubjectMin = 2;
+export const revokeCampaignApprovalResponseOneSubjectMax = 300;
+
+export const revokeCampaignApprovalResponseOneBodyMin = 10;
+export const revokeCampaignApprovalResponseOneBodyMax = 10000;
+
+export const revokeCampaignApprovalResponseOneLeadIdsMax = 500;
+
+
+
+export const RevokeCampaignApprovalResponse = zod.object({
+  "name": zod.string().min(revokeCampaignApprovalResponseOneNameMin).max(revokeCampaignApprovalResponseOneNameMax),
+  "subject": zod.string().min(revokeCampaignApprovalResponseOneSubjectMin).max(revokeCampaignApprovalResponseOneSubjectMax),
+  "body": zod.string().min(revokeCampaignApprovalResponseOneBodyMin).max(revokeCampaignApprovalResponseOneBodyMax),
+  "leadIds": zod.array(zod.string()).max(revokeCampaignApprovalResponseOneLeadIdsMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.string(),
+  "history": zod.array(zod.object({
+  "id": zod.string(),
+  "action": zod.string(),
+  "detail": zod.string(),
+  "createdAt": zod.string()
+})),
+  "approvedAt": zod.string().optional(),
+  "approvedHash": zod.string().optional()
 }))
 
 

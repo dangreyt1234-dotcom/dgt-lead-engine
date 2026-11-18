@@ -13,4 +13,6 @@ export type Campaign = CampaignInput & {
   status: string;
   createdAt: string;
   history: AuditEntry[];
+  approvedAt?: string;
+  approvedHash?: string;
 };

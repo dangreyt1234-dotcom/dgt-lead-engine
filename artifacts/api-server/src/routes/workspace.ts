@@ -15,11 +15,14 @@ import {
   RecordCampaignActivityParams, RecordCampaignActivityBody, RecordCampaignActivityResponse,
   GetSourceStatusesResponse, SearchPublicSourcesBody, SearchPublicSourcesResponse,
   ImportSourceLeadBody, ImportSourceLeadResponse,
+  SaveMailboxBody, SaveMailboxResponse, GetMailboxResponse, VerifyMailboxBody, VerifyMailboxResponse, SendMailboxTestResponse, DeleteMailboxResponse,
+  ApproveCampaignParams, ApproveCampaignResponse, RevokeCampaignApprovalParams, RevokeCampaignApprovalResponse,
 } from "@workspace/api-zod";
 import { inWorkspace, members, type Permission, type Context } from "../domain/workspace-store";
 import { audit, hash, now, DomainError, summary } from "../domain/model";
 import { analyse } from "../domain/analysis";
-import { recordExternalActivity } from "../domain/campaigns";
+import { recordExternalActivity, approveCampaign, revokeApproval, approvalCurrent } from "../domain/campaigns";
+import { getMailbox, saveMailbox, deleteMailbox, sendVerificationCode, verifyCode, isSenderVerified } from "../domain/mailbox";
 import { suggestDraft } from "../domain/draft";
 import { addLead, cleanLead, updateLead, importCsv, suppress, eligible, validateUrl, exportCsv, scoreLead } from "../domain/leads";
 import { getSourceStatuses, searchPublicSources, importPublicCandidate } from "../domain/source-catalog";
@@ -138,7 +141,33 @@ router.post("/campaigns/suggest", run("read", (ctx, req, res) => {
   const { leadId } = SuggestCampaignDraftBody.parse(req.body);
   res.json(SuggestCampaignDraftResponse.parse(suggestDraft(ctx.doc, leadId)));
 }));
-router.get("/campaigns/:id/preview", run("read", (ctx, req, res) => {
+router.get("/mailbox", run("owner", async (ctx, _req, res) => { res.json(GetMailboxResponse.parse(await getMailbox(ctx.id))); }));
+router.put("/mailbox", run("owner", async (ctx, req, res) => {
+  const input = SaveMailboxBody.parse(req.body);
+  audit(ctx.doc, "Mailbox connection saved", "Password stored encrypted; verification reset");
+  res.json(SaveMailboxResponse.parse(await saveMailbox(ctx.id, input)));
+}));
+router.delete("/mailbox", run("owner", async (ctx, _req, res) => {
+  await deleteMailbox(ctx.id);
+  audit(ctx.doc, "Mailbox connection removed", "");
+  res.json(DeleteMailboxResponse.parse({ message: "Mailbox removed." }));
+}));
+router.post("/mailbox/test", run("owner", async (ctx, _req, res) => { res.json(SendMailboxTestResponse.parse(await sendVerificationCode(ctx.id))); }));
+router.post("/mailbox/verify", run("owner", async (ctx, req, res) => {
+  const { code } = VerifyMailboxBody.parse(req.body);
+  const result = await verifyCode(ctx.id, code);
+  audit(ctx.doc, "Mailbox verified", "Sender address confirmed by one-time code");
+  res.json(VerifyMailboxResponse.parse(result));
+}));
+router.post("/campaigns/:id/approve", run("owner", async (ctx, req, res) => {
+  const { id } = ApproveCampaignParams.parse(req.params);
+  res.json(ApproveCampaignResponse.parse(approveCampaign(ctx.doc, id, await isSenderVerified(ctx.id))));
+}));
+router.post("/campaigns/:id/revoke-approval", run("owner", (ctx, req, res) => {
+  const { id } = RevokeCampaignApprovalParams.parse(req.params);
+  res.json(RevokeCampaignApprovalResponse.parse(revokeApproval(ctx.doc, id)));
+}));
+router.get("/campaigns/:id/preview", run("read", async (ctx, req, res) => {
   const { id } = PreviewCampaignParams.parse(req.params);
   const c = ctx.doc.campaigns.find(c => c.id === id);
   if (!c) throw new DomainError("Campaign not found in your workspace.", 404);
@@ -148,8 +177,9 @@ router.get("/campaigns/:id/preview", run("read", (ctx, req, res) => {
     subject: c.subject,
     body: `${c.body}\n\n${sender.senderName || "[Add your business sender name]"}\n${sender.postalAddress || "[Add your physical postal address]"}\nPrivacy: ${sender.privacyUrl || "[Add privacy policy URL]"}\nTo opt out, reply “unsubscribe”. [Draft only: reply processing and signed one-click unsubscribe must be integrated before sending.]`,
     eligible: allowed.length, excluded: c.leadIds.length - allowed.length, sendingEnabled: false,
+    senderVerified: await isSenderVerified(ctx.id), approvalCurrent: approvalCurrent(c), ...(c.approvedAt ? { approvedAt: c.approvedAt } : {}),
     warnings: [
-      "Draft preview only. DGT has no sending endpoint, email credentials or outbound worker.",
+      "Preview only. Approving records your decision about this exact message; sending is not switched on yet and nothing has been sent.",
       "Public availability is not consent. Review lawful basis, recipient business type and country-specific rules before any external contact.",
       "UK: PECR treats corporate subscribers differently from sole traders and some partnerships. Record a legitimate-interest assessment or applicable consent and provide transparency.",
       "US: use accurate headers and subjects, identify commercial messages, include a valid postal address and working opt-out; honour opt-outs within 10 business days.",

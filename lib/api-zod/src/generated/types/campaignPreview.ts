@@ -7,6 +7,9 @@
  */
 
 export interface CampaignPreview {
+  senderVerified: boolean;
+  approvalCurrent: boolean;
+  approvedAt?: string;
   subject: string;
   body: string;
   eligible: number;

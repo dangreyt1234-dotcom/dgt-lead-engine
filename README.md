@@ -4,6 +4,10 @@ A portable B2B prospect-research and outreach-management foundation for **DGT De
 
 **This is a new implementation in this project, not an import of the old Termux/Ubuntu system. No customer records, email credentials or old source code have been transferred. Nothing sends email, charges a customer or publishes automatically.**
 
+## Mailbox connection (sending is not switched on yet)
+
+Settings has an owner-only **Email sending: your mailbox** panel. Each workspace saves its own SMTP details; the password is encrypted (AES-256-GCM, bound to the workspace) with `MAIL_ENCRYPTION_KEY` (64 hex characters; create with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). Apply `migrations/005_mailbox.sql` after 001-004. Only public mail servers on ports 25/465/587/2525 are accepted (private and internal addresses are refused); port 465 uses implicit TLS and the others require STARTTLS. The owner proves the mailbox by receiving a 6-digit code at their own address (10-minute expiry, 5 tries, one send per minute). Saved campaigns can then be **approved**: the approval stores a hash of the exact subject and body and is invalid after any edit. No email is sent to any lead; live sending is still not implemented.
+
 ## What works
 
 - Clerk registration, email verification and login; automatic empty private workspace for each new account.

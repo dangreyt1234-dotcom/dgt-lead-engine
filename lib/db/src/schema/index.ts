@@ -20,3 +20,4 @@
 export * from "./workspaces";
 export * from "./sources";
 export * from "./rate-limits";
+export * from "./mailboxes";

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { AlertTriangle, Mail, Trash2 } from "lucide-react";
-import { getPreviewCampaignQueryKey, useDeleteCampaign, usePreviewCampaign, useSaveCampaign, useSuggestCampaignDraft, useRecordCampaignActivity, type Campaign } from "@workspace/api-client-react";
+import { getPreviewCampaignQueryKey, useApproveCampaign, useDeleteCampaign, usePreviewCampaign, useRevokeCampaignApproval, useSaveCampaign, useSuggestCampaignDraft, useRecordCampaignActivity, type Campaign } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,10 +10,12 @@ import { useToast } from "@/hooks/use-toast";
 import { AuditList, EmptyState, ErrorPanel, Field, InlineError, PageHeader, PageSkeleton, Panel, ReadOnlyNote, StatusBadge } from "@/components/app/bits";
 import { fmtDate, useRefresh, useWorkspace } from "@/lib/api";
 
-function Preview({ c, canEdit, onDeleted }: { c: Campaign; canEdit: boolean; onDeleted: () => void }) {
+function Preview({ c, canEdit, isOwner, onDeleted }: { c: Campaign; canEdit: boolean; isOwner: boolean; onDeleted: () => void }) {
   const pv = usePreviewCampaign(c.id, { query: { enabled: !!c.id, queryKey: getPreviewCampaignQueryKey(c.id) } });
   const del = useDeleteCampaign();
   const record = useRecordCampaignActivity();
+  const approve = useApproveCampaign();
+  const revoke = useRevokeCampaignApproval();
   const [externalNote, setExternalNote] = useState("");
   const [externalConfirmation, setExternalConfirmation] = useState("");
   const refresh = useRefresh();
@@ -36,6 +38,25 @@ function Preview({ c, canEdit, onDeleted }: { c: Campaign; canEdit: boolean; onD
             <p className="border-b border-border px-4 py-2 text-sm"><span className="font-mono text-[10px] uppercase text-muted-foreground">Subject </span>{pv.data.subject}</p>
             <pre className="whitespace-pre-wrap px-4 py-3 font-sans text-sm leading-relaxed" data-testid="text-preview-body">{pv.data.body}</pre>
           </div>
+          {isOwner && c.status !== "external_sent" && (
+            <div className="rounded-lg border border-border p-3" data-testid="panel-approval">
+              {pv.data.approvalCurrent ? (
+                <>
+                  <p className="text-sm font-semibold">Approved{pv.data.approvedAt ? ` · ${fmtDate(pv.data.approvedAt)}` : ""}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">You approved this exact subject and message. Any change cancels the approval. Sending is not switched on yet, so nothing has been sent.</p>
+                  <Button className="mt-2" variant="outline" disabled={revoke.isPending} onClick={() => revoke.mutate({ id: c.id }, { onSuccess: () => { refresh.workspace(); refresh.previews(); toast({ title: "Approval removed" }); } })} data-testid="button-revoke-approval">Remove approval</Button>
+                  <InlineError error={revoke.error} />
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-semibold">Approve this message</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{pv.data.senderVerified ? "Records that you checked this exact message. It sends nothing yet." : "Connect and verify your mailbox in Settings before you can approve."}</p>
+                  <Button className="mt-2" disabled={!pv.data.senderVerified || approve.isPending || pv.data.eligible === 0} onClick={() => approve.mutate({ id: c.id }, { onSuccess: () => { refresh.workspace(); refresh.previews(); toast({ title: "Message approved", description: "Nothing has been sent." }); } })} data-testid="button-approve-campaign">{approve.isPending ? "Approving…" : "Approve this message"}</Button>
+                  <InlineError error={approve.error} />
+                </>
+              )}
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">This is a draft for you to copy into your own email tool after your legal checks. DGT Lead Engine does not send messages.</p>
         </div>
       )}
@@ -69,7 +90,7 @@ function Preview({ c, canEdit, onDeleted }: { c: Campaign; canEdit: boolean; onD
 }
 
 export default function Campaigns() {
-  const { ws, isLoading, error, refetch, canEdit } = useWorkspace();
+  const { ws, isLoading, error, refetch, canEdit, isOwner } = useWorkspace();
   const [name, setName] = useState(""); const [subject, setSubject] = useState(""); const [body, setBody] = useState("");
   const [ids, setIds] = useState<string[]>([]);
   const [selId, setSelId] = useState<string>();
@@ -137,7 +158,7 @@ export default function Campaigns() {
               </ul>
             )}
           </Panel>
-          {sel && <Preview key={sel.id} c={sel} canEdit={canEdit} onDeleted={() => setSelId(undefined)} />}
+          {sel && <Preview key={sel.id} c={sel} canEdit={canEdit} isOwner={isOwner} onDeleted={() => setSelId(undefined)} />}
         </div>
       </div>
     </>

@@ -229,6 +229,81 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Campaign' }
+  /mailbox:
+    get:
+      operationId: getMailbox
+      responses:
+        '200':
+          description: The workspace's outgoing mailbox connection (never includes the password)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MailboxStatus' }
+    put:
+      operationId: saveMailbox
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MailboxInput' }
+      responses:
+        '200':
+          description: Mailbox saved (password encrypted); verification is reset
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MailboxStatus' }
+    delete:
+      operationId: deleteMailbox
+      responses:
+        '200':
+          description: Mailbox connection removed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /mailbox/test:
+    post:
+      operationId: sendMailboxTest
+      responses:
+        '200':
+          description: Sends a verification code to the owner's own address only
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+  /mailbox/verify:
+    post:
+      operationId: verifyMailbox
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MailboxVerifyInput' }
+      responses:
+        '200':
+          description: Mailbox verified
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MailboxStatus' }
+  /campaigns/{id}/approve:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: approveCampaign
+      responses:
+        '200':
+          description: Approves the exact subject and message by hash; sends nothing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Campaign' }
+  /campaigns/{id}/revoke-approval:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: revokeCampaignApproval
+      responses:
+        '200':
+          description: Removes the approval
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Campaign' }
   /suppressions:
     post:
       operationId: addSuppression
@@ -543,6 +618,8 @@ components:
             status: { type: string }
             createdAt: { type: string }
             history: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+            approvedAt: { type: string }
+            approvedHash: { type: string }
     SuggestDraftInput:
       type: object
       required: [leadId]
@@ -557,10 +634,39 @@ components:
         body: { type: string }
         basis: { type: array, items: { type: string } }
         warnings: { type: array, items: { type: string } }
+    MailboxStatus:
+      type: object
+      required: [configured, verified, codePending]
+      properties:
+        configured: { type: boolean }
+        fromEmail: { type: string }
+        smtpHost: { type: string }
+        smtpPort: { type: integer }
+        username: { type: string }
+        verified: { type: boolean }
+        verifiedAt: { type: string }
+        codePending: { type: boolean }
+    MailboxInput:
+      type: object
+      required: [fromEmail, smtpHost, smtpPort, username]
+      properties:
+        fromEmail: { type: string, format: email, maxLength: 254 }
+        smtpHost: { type: string, minLength: 3, maxLength: 253 }
+        smtpPort: { type: integer }
+        username: { type: string, minLength: 1, maxLength: 254 }
+        password: { type: string, maxLength: 200 }
+    MailboxVerifyInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, pattern: '^[0-9]{6}$' }
     CampaignPreview:
       type: object
-      required: [subject, body, eligible, excluded, sendingEnabled, warnings]
+      required: [subject, body, eligible, excluded, sendingEnabled, warnings, senderVerified, approvalCurrent]
       properties:
+        senderVerified: { type: boolean }
+        approvalCurrent: { type: boolean }
+        approvedAt: { type: string }
         subject: { type: string }
         body: { type: string }
         eligible: { type: integer }

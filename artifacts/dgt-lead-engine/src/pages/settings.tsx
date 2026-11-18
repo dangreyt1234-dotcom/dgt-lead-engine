@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { AuditList, ErrorPanel, Field, InlineError, PageHeader, PageSkeleton, Panel } from "@/components/app/bits";
 import { fmtDate, useRefresh, useWorkspace } from "@/lib/api";
+import { MailboxPanel } from "@/components/app/mailbox-panel";
 
 const apiBase = import.meta.env.BASE_URL.replace(/\/$/, "");
 const OwnerOnly = () => <p className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="h-3 w-3" />Only the workspace owner can change this.</p>;
@@ -56,6 +57,8 @@ export default function Settings() {
             {isOwner && <Button type="submit" disabled={save.isPending} data-testid="button-save-settings">{save.isPending ? "Saving…" : "Save settings"}</Button>}
           </form>
         </Panel>
+
+        {isOwner && <MailboxPanel />}
 
         <Panel title={`Suppression list (${ws.suppressions.length})`}>
           {!isOwner && <OwnerOnly />}

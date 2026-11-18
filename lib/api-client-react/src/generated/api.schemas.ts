@@ -341,6 +341,8 @@ export type Campaign = CampaignInput & {
   status: string;
   createdAt: string;
   history: AuditEntry[];
+  approvedAt?: string;
+  approvedHash?: string;
 };
 
 export interface SuggestDraftInput {
@@ -355,7 +357,44 @@ export interface SuggestedDraft {
   warnings: string[];
 }
 
+export interface MailboxStatus {
+  configured: boolean;
+  fromEmail?: string;
+  smtpHost?: string;
+  smtpPort?: number;
+  username?: string;
+  verified: boolean;
+  verifiedAt?: string;
+  codePending: boolean;
+}
+
+export interface MailboxInput {
+  /** @maxLength 254 */
+  fromEmail: string;
+  /**
+     * @minLength 3
+     * @maxLength 253
+     */
+  smtpHost: string;
+  smtpPort: number;
+  /**
+     * @minLength 1
+     * @maxLength 254
+     */
+  username: string;
+  /** @maxLength 200 */
+  password?: string;
+}
+
+export interface MailboxVerifyInput {
+  /** @pattern ^[0-9]{6}$ */
+  code: string;
+}
+
 export interface CampaignPreview {
+  senderVerified: boolean;
+  approvalCurrent: boolean;
+  approvedAt?: string;
   subject: string;
   body: string;
   eligible: number;

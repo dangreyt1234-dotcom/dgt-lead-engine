@@ -41,6 +41,9 @@ import type {
   Lead,
   LeadInput,
   LeadUpdate,
+  MailboxInput,
+  MailboxStatus,
+  MailboxVerifyInput,
   MemberInput,
   Profile,
   Result,
@@ -1568,6 +1571,537 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getRecordCampaignActivityMutationOptions(options), queryClient);
+    }
+
+export const getGetMailboxUrl = () => {
+
+
+
+
+  return `/api/mailbox`
+}
+
+export const getMailbox = async ( options?: Parameters<typeof customFetch>[1]): Promise<MailboxStatus> => {
+
+  return customFetch<MailboxStatus>(getGetMailboxUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMailboxQueryKey = () => {
+    return [
+    `/api/mailbox`
+    ] as const;
+    }
+
+
+export const getGetMailboxQueryOptions = <TData = Awaited<ReturnType<typeof getMailbox>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMailbox>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMailboxQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMailbox>>> = ({ signal }) => getMailbox({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMailbox>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMailboxQueryResult = NonNullable<Awaited<ReturnType<typeof getMailbox>>>
+export type GetMailboxQueryError = ErrorType<unknown>
+
+
+export function useGetMailbox<TData = Awaited<ReturnType<typeof getMailbox>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMailbox>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMailbox>>,
+          TError,
+          Awaited<ReturnType<typeof getMailbox>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMailbox<TData = Awaited<ReturnType<typeof getMailbox>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMailbox>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMailbox>>,
+          TError,
+          Awaited<ReturnType<typeof getMailbox>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMailbox<TData = Awaited<ReturnType<typeof getMailbox>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMailbox>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMailbox<TData = Awaited<ReturnType<typeof getMailbox>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMailbox>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMailboxQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveMailboxUrl = () => {
+
+
+
+
+  return `/api/mailbox`
+}
+
+export const saveMailbox = async (mailboxInput: MailboxInput, options?: Parameters<typeof customFetch>[1]): Promise<MailboxStatus> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MailboxStatus>(getSaveMailboxUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mailboxInput)
+  }
+);}
+
+
+
+
+
+export const getSaveMailboxMutationKey = () => ['saveMailbox'] as const;
+
+export const getSaveMailboxMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMailbox>>, TError,SaveMailboxMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveMailbox>>, TError,SaveMailboxMutationVariables, TContext> => {
+
+const mutationKey = getSaveMailboxMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveMailbox>>, SaveMailboxMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveMailbox(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveMailboxMutationResult = NonNullable<Awaited<ReturnType<typeof saveMailbox>>>
+    export type SaveMailboxMutationBody = BodyType<MailboxInput>
+    export type SaveMailboxMutationError = ErrorType<unknown>
+    export type SaveMailboxMutationVariables = {data: BodyType<MailboxInput>}
+
+    export const useSaveMailbox = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMailbox>>, TError,SaveMailboxMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveMailbox>>,
+        TError,
+        SaveMailboxMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveMailboxMutationOptions(options), queryClient);
+    }
+
+export const getDeleteMailboxUrl = () => {
+
+
+
+
+  return `/api/mailbox`
+}
+
+export const deleteMailbox = async ( options?: Parameters<typeof customFetch>[1]): Promise<Result> => {
+
+  return customFetch<Result>(getDeleteMailboxUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteMailboxMutationKey = () => ['deleteMailbox'] as const;
+
+export const getDeleteMailboxMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMailbox>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMailbox>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteMailboxMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMailbox>>, void> = () => {
+
+
+          return  deleteMailbox(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMailboxMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMailbox>>>
+
+    export type DeleteMailboxMutationError = ErrorType<unknown>
+
+
+    export const useDeleteMailbox = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMailbox>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMailbox>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteMailboxMutationOptions(options), queryClient);
+    }
+
+export const getSendMailboxTestUrl = () => {
+
+
+
+
+  return `/api/mailbox/test`
+}
+
+export const sendMailboxTest = async ( options?: Parameters<typeof customFetch>[1]): Promise<Result> => {
+
+  return customFetch<Result>(getSendMailboxTestUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSendMailboxTestMutationKey = () => ['sendMailboxTest'] as const;
+
+export const getSendMailboxTestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendMailboxTest>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendMailboxTest>>, TError,void, TContext> => {
+
+const mutationKey = getSendMailboxTestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendMailboxTest>>, void> = () => {
+
+
+          return  sendMailboxTest(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendMailboxTestMutationResult = NonNullable<Awaited<ReturnType<typeof sendMailboxTest>>>
+
+    export type SendMailboxTestMutationError = ErrorType<unknown>
+
+
+    export const useSendMailboxTest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendMailboxTest>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendMailboxTest>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSendMailboxTestMutationOptions(options), queryClient);
+    }
+
+export const getVerifyMailboxUrl = () => {
+
+
+
+
+  return `/api/mailbox/verify`
+}
+
+export const verifyMailbox = async (mailboxVerifyInput: MailboxVerifyInput, options?: Parameters<typeof customFetch>[1]): Promise<MailboxStatus> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MailboxStatus>(getVerifyMailboxUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mailboxVerifyInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyMailboxMutationKey = () => ['verifyMailbox'] as const;
+
+export const getVerifyMailboxMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyMailbox>>, TError,VerifyMailboxMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyMailbox>>, TError,VerifyMailboxMutationVariables, TContext> => {
+
+const mutationKey = getVerifyMailboxMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyMailbox>>, VerifyMailboxMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyMailbox(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyMailboxMutationResult = NonNullable<Awaited<ReturnType<typeof verifyMailbox>>>
+    export type VerifyMailboxMutationBody = BodyType<MailboxVerifyInput>
+    export type VerifyMailboxMutationError = ErrorType<unknown>
+    export type VerifyMailboxMutationVariables = {data: BodyType<MailboxVerifyInput>}
+
+    export const useVerifyMailbox = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyMailbox>>, TError,VerifyMailboxMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof verifyMailbox>>,
+        TError,
+        VerifyMailboxMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifyMailboxMutationOptions(options), queryClient);
+    }
+
+export const getApproveCampaignUrl = (id: string,) => {
+
+
+
+
+  return `/api/campaigns/${id}/approve`
+}
+
+export const approveCampaign = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Campaign> => {
+
+  return customFetch<Campaign>(getApproveCampaignUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getApproveCampaignMutationKey = () => ['approveCampaign'] as const;
+
+export const getApproveCampaignMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveCampaign>>, TError,ApproveCampaignMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveCampaign>>, TError,ApproveCampaignMutationVariables, TContext> => {
+
+const mutationKey = getApproveCampaignMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveCampaign>>, ApproveCampaignMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  approveCampaign(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof approveCampaign>>>
+
+    export type ApproveCampaignMutationError = ErrorType<unknown>
+    export type ApproveCampaignMutationVariables = {id: string}
+
+    export const useApproveCampaign = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveCampaign>>, TError,ApproveCampaignMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof approveCampaign>>,
+        TError,
+        ApproveCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveCampaignMutationOptions(options), queryClient);
+    }
+
+export const getRevokeCampaignApprovalUrl = (id: string,) => {
+
+
+
+
+  return `/api/campaigns/${id}/revoke-approval`
+}
+
+export const revokeCampaignApproval = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Campaign> => {
+
+  return customFetch<Campaign>(getRevokeCampaignApprovalUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeCampaignApprovalMutationKey = () => ['revokeCampaignApproval'] as const;
+
+export const getRevokeCampaignApprovalMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeCampaignApproval>>, TError,RevokeCampaignApprovalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeCampaignApproval>>, TError,RevokeCampaignApprovalMutationVariables, TContext> => {
+
+const mutationKey = getRevokeCampaignApprovalMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeCampaignApproval>>, RevokeCampaignApprovalMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  revokeCampaignApproval(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeCampaignApprovalMutationResult = NonNullable<Awaited<ReturnType<typeof revokeCampaignApproval>>>
+
+    export type RevokeCampaignApprovalMutationError = ErrorType<unknown>
+    export type RevokeCampaignApprovalMutationVariables = {id: string}
+
+    export const useRevokeCampaignApproval = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeCampaignApproval>>, TError,RevokeCampaignApprovalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeCampaignApproval>>,
+        TError,
+        RevokeCampaignApprovalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeCampaignApprovalMutationOptions(options), queryClient);
     }
 
 export const getAddSuppressionUrl = () => {
