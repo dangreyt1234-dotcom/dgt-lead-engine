@@ -93,7 +93,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
       <div className="hidden flex-col justify-between bg-sidebar p-10 text-sidebar-foreground md:flex">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sidebar-foreground/60">DGT Lead Engine</p>
         <p className="font-display text-5xl font-extrabold leading-[0.95]">Fewer leads.<br />Every one<br /><span className="text-sidebar-primary">explained.</span></p>
-        <p className="text-sm text-sidebar-foreground/60">New workspaces start empty. Nothing is ever sent from this app.</p>
+        <p className="text-sm text-sidebar-foreground/60">New workspaces start empty. Nothing is ever sent without your approval.</p>
       </div>
       <div className="flex min-w-0 items-center justify-center px-4 py-10">{children}</div>
     </div>

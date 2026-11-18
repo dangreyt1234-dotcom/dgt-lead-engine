@@ -53,7 +53,7 @@ const STEPS = [
   { icon: Fingerprint, t: "Describe your business", d: "Analyse your saved description, services and ideal-client profile—even when you have no website. Review suggested industries, keywords and UK/US regions before confirming them." },
   { icon: FileSearch, t: "Search several free sources", d: "Search owner-loaded OpenStreetMap, Companies House and USASpending snapshots together. Census figures are shown separately as market context, never as leads." },
   { icon: Scale, t: "Review sources and fit", d: "See evidence, source links, snapshot dates and plain-English match reasons. Add selected companies to your private review queue or bring your own CSV." },
-  { icon: FileText, t: "Prepare, but do not send", d: "Save and preview outreach drafts, check suppression and export your records. This web prototype has no real email-sending connection." },
+  { icon: FileText, t: "Draft, check, then send from your own mailbox", d: "Save and preview outreach drafts, check suppression and export your records. Tailored drafts and sending from your own company email are being added, and nothing will go out until you approve it. Sending is not switched on yet." },
 ];
 
 export default function Home() {
@@ -71,12 +71,12 @@ export default function Home() {
         <div className="rise">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">DGT Destination · portable business lead research</p>
           <h1 className="font-display mt-4 text-5xl font-extrabold leading-[0.95] md:text-7xl">Find the right companies. <span className="relative inline-block">Keep every source visible.<span className="absolute inset-x-0 bottom-1 -z-10 h-4 bg-accent/70 md:h-6" /></span></h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-foreground/80">Analyse your business, search owner-loaded free public datasets, and review company evidence in a private workspace. This website is separate from your Ubuntu/Termux system; it does not crawl websites or send emails.</p>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-foreground/80">Analyse your business, search owner-loaded free public datasets, and review company evidence in a private workspace. Evidence-led prospecting for small businesses: fewer leads, each with proof and a compliant first email, no per-seat fees.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/sign-up" className="group inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground" data-testid="link-hero-signup">Start an empty workspace <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
             <a href="#demo" className="inline-flex items-center rounded-lg border border-input px-5 py-3 font-medium hover:bg-muted" data-testid="link-demo">See the demo</a>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">No paid lead provider. Sources stay visible. Real email sending is not enabled.</p>
+          <p className="mt-4 text-xs text-muted-foreground">No paid lead provider. Sources stay visible. Sending from your own mailbox is coming and will always need your approval.</p>
         </div>
         <div className="rise relative self-center" style={{ animationDelay: ".15s" }}>
           <div className="absolute -inset-4 -z-10 rotate-2 rounded-3xl bg-primary" />
@@ -97,7 +97,7 @@ export default function Home() {
         <div className="rounded-xl border border-accent/70 bg-accent/15 p-5 sm:p-6">
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">Important · two separate systems</p>
           <h2 className="font-display mt-2 text-xl font-bold">Your original local system is not connected to this web prototype.</h2>
-          <p className="mt-2 max-w-4xl text-sm leading-relaxed text-foreground/80">This web workspace supports business profiles, search across public source snapshots loaded by the owner, manual and CSV leads, evidence review, qualification, campaign previews and exports. New workspaces start empty; no customer records or Gmail credentials were copied from your local system. The website does not crawl or send email, and your Ubuntu/Termux installation has not been changed.</p>
+          <p className="mt-2 max-w-4xl text-sm leading-relaxed text-foreground/80">This web workspace supports business profiles, search across public source snapshots loaded by the owner, manual and CSV leads, evidence review, qualification, campaign previews and exports. New workspaces start empty; no customer records or Gmail credentials were copied from your local system. Website analysis, tailored drafts and sending from your own mailbox are being added; they are not switched on yet. Your Ubuntu/Termux installation has not been changed.</p>
         </div>
       </section>
 
@@ -131,7 +131,7 @@ export default function Home() {
           <p className="mt-2 text-sm text-muted-foreground">The product is defined as much by its limits.</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 md:col-span-2">
-          {["Sell or invent named personal contacts", "Send real email from this prototype", "Hide how a score was calculated", "Import a file you have not previewed", "Re-add an address you suppressed", "Claim to certify your compliance"].map((t) => (
+          {["Sell or invent named personal contacts", "Send anything you have not approved", "Hide how a score was calculated", "Import a file you have not previewed", "Re-add an address you suppressed", "Claim to certify your compliance"].map((t) => (
             <li key={t} className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 text-sm"><Ban className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />{t}</li>
           ))}
         </ul>
@@ -160,7 +160,7 @@ export default function Home() {
         <h2 className="font-display text-3xl font-extrabold">Plain answers</h2>
         <div className="mt-6 divide-y divide-border">
           {[["Where do leads come from?", "This website searches only public data snapshots the owner has imported: OpenStreetMap regional extracts, Companies House and USASpending award records. A new workspace starts empty. Census figures are aggregate context, not leads. Manual entry and CSV import are also available."],
-            ["Can it send tailored emails?", "The website can save and preview campaign drafts, but it does not automatically write or send company-specific emails and it does not connect to Gmail. Real sending is not enabled."],
+            ["Can it send tailored emails?", "Today the website saves and previews campaign drafts. Writing company-specific drafts from your own website and sending from your own company mailbox are being added. When they arrive, you will approve a campaign before anything is sent, every message will carry an unsubscribe link, and opted-out addresses are checked again just before sending. Sending is not switched on yet."],
             ["Are the lead sources free?", "The listed source downloads are free to obtain, but storage, hosting and data processing can cost money. Each dataset has its own coverage and reuse terms; OpenStreetMap requires attribution and ODbL review. No paid lead provider or shared Overpass endpoint is used."],
             ["Is this compliance advice?", "No. The legal basis field and campaign warnings are prompts for your own checks under UK GDPR, PECR or CAN-SPAM. They are guidance, not certification."],
             ["Can I get my data out?", "Yes. Export your leads as CSV or JSON at any time. Owners can also delete the whole workspace."],
