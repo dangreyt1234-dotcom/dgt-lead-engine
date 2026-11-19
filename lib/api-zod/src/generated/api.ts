@@ -29,9 +29,9 @@ export const getWorkspaceResponseAnalysisIndustriesMax = 30;
 
 export const getWorkspaceResponseAnalysisKeywordsMax = 50;
 
-export const getWorkspaceResponseAnalysisCompanyTypesMax = 30;
+export const getWorkspaceResponseAnalysisCompanyTypesMax = 100;
 
-export const getWorkspaceResponseAnalysisExcludeTermsMax = 30;
+export const getWorkspaceResponseAnalysisExcludeTermsMax = 100;
 
 export const getWorkspaceResponseAnalysisRegionsMax = 30;
 
@@ -237,9 +237,9 @@ export const analyseBusinessResponseIndustriesMax = 30;
 
 export const analyseBusinessResponseKeywordsMax = 50;
 
-export const analyseBusinessResponseCompanyTypesMax = 30;
+export const analyseBusinessResponseCompanyTypesMax = 100;
 
-export const analyseBusinessResponseExcludeTermsMax = 30;
+export const analyseBusinessResponseExcludeTermsMax = 100;
 
 export const analyseBusinessResponseRegionsMax = 30;
 
@@ -260,9 +260,9 @@ export const saveTargetsBodyIndustriesMax = 30;
 
 export const saveTargetsBodyKeywordsMax = 50;
 
-export const saveTargetsBodyCompanyTypesMax = 30;
+export const saveTargetsBodyCompanyTypesMax = 100;
 
-export const saveTargetsBodyExcludeTermsMax = 30;
+export const saveTargetsBodyExcludeTermsMax = 100;
 
 export const saveTargetsBodyRegionsMax = 30;
 
@@ -282,9 +282,9 @@ export const saveTargetsResponseIndustriesMax = 30;
 
 export const saveTargetsResponseKeywordsMax = 50;
 
-export const saveTargetsResponseCompanyTypesMax = 30;
+export const saveTargetsResponseCompanyTypesMax = 100;
 
-export const saveTargetsResponseExcludeTermsMax = 30;
+export const saveTargetsResponseExcludeTermsMax = 100;
 
 export const saveTargetsResponseRegionsMax = 30;
 

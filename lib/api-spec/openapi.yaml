@@ -524,8 +524,8 @@ components:
       properties:
         industries: { type: array, maxItems: 30, items: { type: string } }
         keywords: { type: array, maxItems: 50, items: { type: string } }
-        companyTypes: { type: array, maxItems: 30, items: { type: string } }
-        excludeTerms: { type: array, maxItems: 30, items: { type: string } }
+        companyTypes: { type: array, maxItems: 100, items: { type: string } }
+        excludeTerms: { type: array, maxItems: 100, items: { type: string } }
         regions: { type: array, maxItems: 30, items: { type: string } }
         rationale: { type: string }
         confirmed: { type: boolean }
