@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { ArrowUpRight, Check } from "lucide-react";
 import { AuditList, ErrorPanel, PageHeader, PageSkeleton, Panel } from "@/components/app/bits";
 import { useWorkspace } from "@/lib/api";
+import { SendingPanel } from "@/components/app/sending-panel";
 import { AutopilotPanel } from "@/components/app/autopilot-panel";
 
 export default function Dashboard() {
@@ -21,7 +22,7 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader eyebrow={ws.name} title={ws.profile.name ? `${ws.profile.name}, at a glance` : "Your workspace"}>Counts below are your real records. Nothing here is estimated.</PageHeader>
-      <div className="mb-6"><AutopilotPanel canRun={ws.role !== "viewer"} /></div>
+      <div className="mb-6 space-y-6"><AutopilotPanel canRun={ws.role !== "viewer"} /><SendingPanel isOwner={ws.role === "owner"} /></div>
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-6">
         {stats.map(([l, v, h], i) => (
           <Link key={l} href={h} className="rise group bg-card p-4 transition-colors hover:bg-muted" style={{ animationDelay: `${i * 40}ms` }} data-testid={`stat-${l.toLowerCase().replace(/ /g, "-")}`}>

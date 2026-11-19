@@ -637,7 +637,7 @@ export const searchPublicSourcesBodyIndustryMax = 160;
 export const searchPublicSourcesBodySourcesMax = 3;
 
 export const searchPublicSourcesBodyLimitDefault = 50;
-export const searchPublicSourcesBodyLimitMax = 100;
+export const searchPublicSourcesBodyLimitMax = 500;
 
 export const searchPublicSourcesBodyIncludeWeakDefault = false;
 
@@ -650,7 +650,7 @@ export const SearchPublicSourcesBody = zod.object({
 })
 
 export const searchPublicSourcesResponseResultsItemQualityScoreMin = 0;
-export const searchPublicSourcesResponseResultsItemQualityScoreMax = 100;
+export const searchPublicSourcesResponseResultsItemQualityScoreMax = 500;
 
 export const searchPublicSourcesResponseSourceStatusesItemImportedRowsMin = 0;
 
@@ -906,6 +906,89 @@ export const RecordCampaignActivityResponse = zod.object({
   "approvedAt": zod.string().optional(),
   "approvedHash": zod.string().optional()
 }))
+
+
+export const GetSendingResponse = zod.object({
+  "plan": zod.enum(['solo', 'team', 'agency']),
+  "monthlyLimit": zod.number().int(),
+  "sentMonth": zod.number().int(),
+  "dailyLimit": zod.number().int(),
+  "sentToday": zod.number().int(),
+  "queued": zod.number().int(),
+  "sending": zod.number().int(),
+  "sent": zod.number().int(),
+  "paused": zod.boolean(),
+  "mailboxVerified": zod.boolean(),
+  "missing": zod.array(zod.string())
+})
+
+
+export const saveSendingBodyDailyLimitMax = 500;
+
+
+
+export const SaveSendingBody = zod.object({
+  "plan": zod.enum(['solo', 'team', 'agency']),
+  "dailyLimit": zod.number().int().min(1).max(saveSendingBodyDailyLimitMax)
+})
+
+export const SaveSendingResponse = zod.object({
+  "plan": zod.enum(['solo', 'team', 'agency']),
+  "monthlyLimit": zod.number().int(),
+  "sentMonth": zod.number().int(),
+  "dailyLimit": zod.number().int(),
+  "sentToday": zod.number().int(),
+  "queued": zod.number().int(),
+  "sending": zod.number().int(),
+  "sent": zod.number().int(),
+  "paused": zod.boolean(),
+  "mailboxVerified": zod.boolean(),
+  "missing": zod.array(zod.string())
+})
+
+
+export const StartSendingBody = zod.object({
+  "confirm": zod.boolean(),
+  "includeUnconfirmed": zod.boolean()
+})
+
+export const StartSendingResponse = zod.object({
+  "queued": zod.number().int(),
+  "skippedUnconfirmed": zod.number().int(),
+  "skippedOther": zod.number().int(),
+  "skippedPlanLimit": zod.number().int(),
+  "message": zod.string()
+})
+
+
+export const PauseSendingResponse = zod.object({
+  "plan": zod.enum(['solo', 'team', 'agency']),
+  "monthlyLimit": zod.number().int(),
+  "sentMonth": zod.number().int(),
+  "dailyLimit": zod.number().int(),
+  "sentToday": zod.number().int(),
+  "queued": zod.number().int(),
+  "sending": zod.number().int(),
+  "sent": zod.number().int(),
+  "paused": zod.boolean(),
+  "mailboxVerified": zod.boolean(),
+  "missing": zod.array(zod.string())
+})
+
+
+export const ResumeSendingResponse = zod.object({
+  "plan": zod.enum(['solo', 'team', 'agency']),
+  "monthlyLimit": zod.number().int(),
+  "sentMonth": zod.number().int(),
+  "dailyLimit": zod.number().int(),
+  "sentToday": zod.number().int(),
+  "queued": zod.number().int(),
+  "sending": zod.number().int(),
+  "sent": zod.number().int(),
+  "paused": zod.boolean(),
+  "mailboxVerified": zod.boolean(),
+  "missing": zod.array(zod.string())
+})
 
 
 export const GetMailboxResponse = zod.object({

@@ -11,7 +11,9 @@ export type Document = {
   suppressions: Suppression[];
   suppressionHashes: string[];
   audit: AuditEntry[];
+  sending?: SendingState;
 };
+export type SendingState = { plan: "solo" | "team" | "agency"; dailyLimit: number; paused: boolean; failures: number; log: Array<{ at: string; leadId: string; campaignId: string }> };
 export class DomainError extends Error {
   constructor(message: string, public status = 400) { super(message); }
 }

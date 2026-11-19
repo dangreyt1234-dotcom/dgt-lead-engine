@@ -172,3 +172,24 @@ export async function verifyCode(workspaceId: string, code: string) {
   await pool.query("UPDATE dgt_mailboxes SET verified_at=now(), code_hash=NULL, code_expires_at=NULL, code_attempts=0 WHERE workspace_id=$1", [workspaceId]);
   return getMailbox(workspaceId);
 }
+
+/** Sends one real message through the owner's own verified mailbox. Used only by the approved sending queue. */
+export async function sendFromMailbox(workspaceId: string, message: { to: string; subject: string; text: string; fromName: string; headers?: Record<string, string> }) {
+  const row = await load(workspaceId);
+  if (!row?.verified_at) throw new DomainError("The mailbox is not verified.", 409);
+  const password = decryptSecret(row.password_enc, workspaceId);
+  const address = await publicAddress(row.smtp_host);
+  const transport = deps.createTransport({
+    host: address, port: row.smtp_port, secure: row.smtp_port === 465, requireTLS: row.smtp_port !== 465,
+    tls: { servername: row.smtp_host }, auth: { user: row.username, pass: password },
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000, disableFileAccess: true, disableUrlAccess: true,
+  });
+  const fromName = message.fromName.replace(/["<>\r\n]/g, "").trim();
+  try {
+    await transport.sendMail({
+      from: fromName ? `"${fromName}" <${row.from_email}>` : row.from_email, to: message.to, subject: message.subject, text: message.text,
+      replyTo: row.from_email, headers: { ...message.headers, "List-Unsubscribe": `<mailto:${row.from_email}?subject=unsubscribe>` },
+    });
+  } catch (e) { throw friendlyError(e); }
+  return row.from_email;
+}

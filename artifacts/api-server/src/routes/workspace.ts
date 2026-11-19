@@ -17,6 +17,7 @@ import {
   ImportSourceLeadBody, ImportSourceLeadResponse,
   FindLeadEmailParams, FindLeadEmailResponse, SaveLeadEmailParams, SaveLeadEmailBody, SaveLeadEmailResponse,
   RunAutopilotBody, RunAutopilotResponse,
+  GetSendingResponse, SaveSendingBody, SaveSendingResponse, StartSendingBody, StartSendingResponse, PauseSendingResponse, ResumeSendingResponse,
   SaveMailboxBody, SaveMailboxResponse, GetMailboxResponse, VerifyMailboxBody, VerifyMailboxResponse, SendMailboxTestResponse, DeleteMailboxResponse,
   ApproveCampaignParams, ApproveCampaignResponse, RevokeCampaignApprovalParams, RevokeCampaignApprovalResponse,
 } from "@workspace/api-zod";
@@ -27,6 +28,7 @@ import { recordExternalActivity, approveCampaign, revokeApproval, approvalCurren
 import { prepareTargeting, pickCandidates, findEmails, prepareDrafts, type Candidate } from "../domain/autopilot";
 import { findContactEmails, acceptContactEmail } from "../domain/contact-finder";
 import { getMailbox, saveMailbox, deleteMailbox, sendVerificationCode, verifyCode, isSenderVerified } from "../domain/mailbox";
+import { sendingStatus, configureSending, queueCampaigns, setPaused } from "../domain/sending";
 import { suggestDraft } from "../domain/draft";
 import { addLead, cleanLead, updateLead, importCsv, suppress, eligible, validateUrl, exportCsv, scoreLead, setLeadEmail } from "../domain/leads";
 import { getSourceStatuses, searchPublicSources, importPublicCandidate } from "../domain/source-catalog";
@@ -71,7 +73,7 @@ router.get("/workspace", run("read", async (ctx, _req, res) => {
   res.json(GetWorkspaceResponse.parse({
     id: ctx.id, name: ctx.doc.profile.name || "My workspace", role: ctx.role,
     ...ctx.doc, suppressionHashes: undefined, members: await members(ctx),
-    summary: summary(ctx.doc), sendingEnabled: false, billingEnabled: false,
+    summary: summary(ctx.doc), sendingEnabled: true, billingEnabled: false,
   }));
 }));
 router.put("/profile", run("write", (ctx, req, res) => {
@@ -195,6 +197,20 @@ router.post("/campaigns/suggest", run("read", (ctx, req, res) => {
   const { leadId } = SuggestCampaignDraftBody.parse(req.body);
   res.json(SuggestCampaignDraftResponse.parse(suggestDraft(ctx.doc, leadId)));
 }));
+router.get("/sending", run("read", async (ctx, _req, res) => { res.json(GetSendingResponse.parse(sendingStatus(ctx.doc, await isSenderVerified(ctx.id)))); }));
+router.put("/sending", run("owner", async (ctx, req, res) => { configureSending(ctx.doc, SaveSendingBody.parse(req.body)); res.json(SaveSendingResponse.parse(sendingStatus(ctx.doc, await isSenderVerified(ctx.id)))); }));
+router.post("/sending/start", run("owner", async (ctx, req, res) => {
+  const input = StartSendingBody.parse(req.body);
+  if (!input.confirm) throw new DomainError("Tick the confirmation box first.", 400);
+  const r = queueCampaigns(ctx.doc, await isSenderVerified(ctx.id), input.includeUnconfirmed);
+  const parts = [r.queued ? `${r.queued} email${r.queued === 1 ? " is" : "s are"} queued and will go out slowly, one every minute or two, within your daily limit.` : "Nothing was queued."];
+  if (r.skippedUnconfirmed) parts.push(`${r.skippedUnconfirmed} left out because the company type is unconfirmed.`);
+  if (r.skippedPlanLimit) parts.push(`${r.skippedPlanLimit} left out because of your plan's monthly limit.`);
+  if (r.skippedOther) parts.push(`${r.skippedOther} left out because the recipient is not cleared.`);
+  res.json(StartSendingResponse.parse({ ...r, message: parts.join(" ") }));
+}));
+router.post("/sending/pause", run("owner", async (ctx, _req, res) => { setPaused(ctx.doc, true); res.json(PauseSendingResponse.parse(sendingStatus(ctx.doc, await isSenderVerified(ctx.id)))); }));
+router.post("/sending/resume", run("owner", async (ctx, _req, res) => { setPaused(ctx.doc, false); res.json(ResumeSendingResponse.parse(sendingStatus(ctx.doc, await isSenderVerified(ctx.id)))); }));
 router.get("/mailbox", run("owner", async (ctx, _req, res) => { res.json(GetMailboxResponse.parse(await getMailbox(ctx.id))); }));
 router.put("/mailbox", run("owner", async (ctx, req, res) => {
   const input = SaveMailboxBody.parse(req.body);
@@ -229,11 +245,11 @@ router.get("/campaigns/:id/preview", run("read", async (ctx, req, res) => {
   const sender = ctx.doc.settings;
   res.json(PreviewCampaignResponse.parse({
     subject: c.subject,
-    body: `${c.body}\n\n${sender.senderName || "[Add your business sender name]"}\n${sender.postalAddress || "[Add your physical postal address]"}\nPrivacy: ${sender.privacyUrl || "[Add privacy policy URL]"}\nTo opt out, reply “unsubscribe”. [Draft only: reply processing and signed one-click unsubscribe must be integrated before sending.]`,
-    eligible: allowed.length, excluded: c.leadIds.length - allowed.length, sendingEnabled: false,
+    body: `${c.body}\n\n${sender.senderName || "[Add your business sender name]"}\n${sender.postalAddress || "[Add your physical postal address]"}\nPrivacy: ${sender.privacyUrl || "[Add privacy policy URL]"}\nTo opt out, reply “unsubscribe”. [Replies saying unsubscribe must be added to your opt-out list in Settings by you.]`,
+    eligible: allowed.length, excluded: c.leadIds.length - allowed.length, sendingEnabled: true,
     senderVerified: await isSenderVerified(ctx.id), approvalCurrent: approvalCurrent(c), ...(c.approvedAt ? { approvedAt: c.approvedAt } : {}),
     warnings: [
-      "Preview only. Approving records your decision about this exact message; sending is not switched on yet and nothing has been sent.",
+      "Preview only. Approving records your decision about this exact message. Emails only go out when you press Approve and send on the Dashboard.",
       "Public availability is not consent. Review lawful basis, recipient business type and country-specific rules before any external contact.",
       "UK: PECR treats corporate subscribers differently from sole traders and some partnerships. Record a legitimate-interest assessment or applicable consent and provide transparency.",
       "US: use accurate headers and subjects, identify commercial messages, include a valid postal address and working opt-out; honour opt-outs within 10 business days.",

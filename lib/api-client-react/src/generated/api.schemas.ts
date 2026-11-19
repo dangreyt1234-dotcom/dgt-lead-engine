@@ -260,7 +260,7 @@ export interface SourceSearchInput {
   sources: LeadSourceKey[];
   /**
      * @minimum 1
-     * @maximum 100
+     * @maximum 500
      */
   limit?: number;
   includeWeak?: boolean;
@@ -299,7 +299,7 @@ export interface SourceSearchResult {
   email: string;
   /**
      * @minimum 0
-     * @maximum 100
+     * @maximum 500
      */
   qualityScore: number;
   scoreReasons: string[];
@@ -402,6 +402,60 @@ export interface SuggestedDraft {
   body: string;
   basis: string[];
   warnings: string[];
+}
+
+export type SendingStatusPlan = typeof SendingStatusPlan[keyof typeof SendingStatusPlan];
+
+
+export const SendingStatusPlan = {
+  solo: 'solo',
+  team: 'team',
+  agency: 'agency',
+} as const;
+
+export interface SendingStatus {
+  plan: SendingStatusPlan;
+  monthlyLimit: number;
+  sentMonth: number;
+  dailyLimit: number;
+  sentToday: number;
+  queued: number;
+  sending: number;
+  sent: number;
+  paused: boolean;
+  mailboxVerified: boolean;
+  missing: string[];
+}
+
+export type SendingConfigInputPlan = typeof SendingConfigInputPlan[keyof typeof SendingConfigInputPlan];
+
+
+export const SendingConfigInputPlan = {
+  solo: 'solo',
+  team: 'team',
+  agency: 'agency',
+} as const;
+
+export interface SendingConfigInput {
+  plan: SendingConfigInputPlan;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  dailyLimit: number;
+}
+
+export interface SendingStartInput {
+  confirm: boolean;
+  includeUnconfirmed: boolean;
+}
+
+export interface SendingStartResult {
+  queued: number;
+  skippedUnconfirmed: number;
+  skippedOther: number;
+  skippedPlanLimit: number;
+  message: string;
 }
 
 export interface MailboxStatus {

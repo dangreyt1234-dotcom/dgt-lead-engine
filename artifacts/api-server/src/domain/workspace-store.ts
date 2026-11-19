@@ -44,3 +44,22 @@ export async function members(ctx: Context) {
   const result = await ctx.client.query("SELECT id,label,role FROM dgt_memberships WHERE workspace_id=$1 ORDER BY role,id", [ctx.id]);
   return result.rows as Array<{ id: string; label: string; role: string }>;
 }
+
+/** For the background sender only: runs against one workspace by id. Never reachable from a request. */
+export async function inWorkspaceById<T>(id: string, fn: (doc: Document) => Promise<T> | T): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query("SELECT document FROM dgt_workspaces WHERE id=$1 FOR UPDATE", [id]);
+    if (!result.rows[0]) { await client.query("ROLLBACK"); throw new DomainError("Workspace not found.", 404); }
+    const doc = result.rows[0].document as Document;
+    const value = await fn(doc);
+    await client.query("UPDATE dgt_workspaces SET document=$1 WHERE id=$2", [JSON.stringify(doc), id]);
+    await client.query("COMMIT");
+    return value;
+  } catch (e) { await client.query("ROLLBACK").catch(() => undefined); throw e; } finally { client.release(); }
+}
+export async function workspacesWithQueue(): Promise<string[]> {
+  const { rows } = await pool.query("SELECT id FROM dgt_workspaces WHERE document @? '$.campaigns[*] ? (@.status == \"queued\")'");
+  return rows.map(r => r.id as string);
+}

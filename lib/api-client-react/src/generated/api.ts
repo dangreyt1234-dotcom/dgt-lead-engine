@@ -51,6 +51,10 @@ import type {
   Profile,
   Result,
   SaveLeadEmailInput,
+  SendingConfigInput,
+  SendingStartInput,
+  SendingStartResult,
+  SendingStatus,
   Settings,
   SourceLeadImportInput,
   SourceSearchInput,
@@ -1808,6 +1812,401 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getRecordCampaignActivityMutationOptions(options), queryClient);
+    }
+
+export const getGetSendingUrl = () => {
+
+
+
+
+  return `/api/sending`
+}
+
+export const getSending = async ( options?: Parameters<typeof customFetch>[1]): Promise<SendingStatus> => {
+
+  return customFetch<SendingStatus>(getGetSendingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSendingQueryKey = () => {
+    return [
+    `/api/sending`
+    ] as const;
+    }
+
+
+export const getGetSendingQueryOptions = <TData = Awaited<ReturnType<typeof getSending>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSending>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSendingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSending>>> = ({ signal }) => getSending({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSending>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSendingQueryResult = NonNullable<Awaited<ReturnType<typeof getSending>>>
+export type GetSendingQueryError = ErrorType<unknown>
+
+
+export function useGetSending<TData = Awaited<ReturnType<typeof getSending>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSending>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSending>>,
+          TError,
+          Awaited<ReturnType<typeof getSending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSending<TData = Awaited<ReturnType<typeof getSending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSending>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSending>>,
+          TError,
+          Awaited<ReturnType<typeof getSending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSending<TData = Awaited<ReturnType<typeof getSending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSending>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSending<TData = Awaited<ReturnType<typeof getSending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSending>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSendingQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveSendingUrl = () => {
+
+
+
+
+  return `/api/sending`
+}
+
+export const saveSending = async (sendingConfigInput: SendingConfigInput, options?: Parameters<typeof customFetch>[1]): Promise<SendingStatus> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SendingStatus>(getSaveSendingUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(sendingConfigInput)
+  }
+);}
+
+
+
+
+
+export const getSaveSendingMutationKey = () => ['saveSending'] as const;
+
+export const getSaveSendingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSending>>, TError,SaveSendingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveSending>>, TError,SaveSendingMutationVariables, TContext> => {
+
+const mutationKey = getSaveSendingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveSending>>, SaveSendingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveSending(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveSendingMutationResult = NonNullable<Awaited<ReturnType<typeof saveSending>>>
+    export type SaveSendingMutationBody = BodyType<SendingConfigInput>
+    export type SaveSendingMutationError = ErrorType<unknown>
+    export type SaveSendingMutationVariables = {data: BodyType<SendingConfigInput>}
+
+    export const useSaveSending = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSending>>, TError,SaveSendingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveSending>>,
+        TError,
+        SaveSendingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveSendingMutationOptions(options), queryClient);
+    }
+
+export const getStartSendingUrl = () => {
+
+
+
+
+  return `/api/sending/start`
+}
+
+export const startSending = async (sendingStartInput: SendingStartInput, options?: Parameters<typeof customFetch>[1]): Promise<SendingStartResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SendingStartResult>(getStartSendingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(sendingStartInput)
+  }
+);}
+
+
+
+
+
+export const getStartSendingMutationKey = () => ['startSending'] as const;
+
+export const getStartSendingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startSending>>, TError,StartSendingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startSending>>, TError,StartSendingMutationVariables, TContext> => {
+
+const mutationKey = getStartSendingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startSending>>, StartSendingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startSending(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartSendingMutationResult = NonNullable<Awaited<ReturnType<typeof startSending>>>
+    export type StartSendingMutationBody = BodyType<SendingStartInput>
+    export type StartSendingMutationError = ErrorType<unknown>
+    export type StartSendingMutationVariables = {data: BodyType<SendingStartInput>}
+
+    export const useStartSending = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startSending>>, TError,StartSendingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startSending>>,
+        TError,
+        StartSendingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartSendingMutationOptions(options), queryClient);
+    }
+
+export const getPauseSendingUrl = () => {
+
+
+
+
+  return `/api/sending/pause`
+}
+
+export const pauseSending = async ( options?: Parameters<typeof customFetch>[1]): Promise<SendingStatus> => {
+
+  return customFetch<SendingStatus>(getPauseSendingUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPauseSendingMutationKey = () => ['pauseSending'] as const;
+
+export const getPauseSendingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseSending>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pauseSending>>, TError,void, TContext> => {
+
+const mutationKey = getPauseSendingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pauseSending>>, void> = () => {
+
+
+          return  pauseSending(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PauseSendingMutationResult = NonNullable<Awaited<ReturnType<typeof pauseSending>>>
+
+    export type PauseSendingMutationError = ErrorType<unknown>
+
+
+    export const usePauseSending = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseSending>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof pauseSending>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPauseSendingMutationOptions(options), queryClient);
+    }
+
+export const getResumeSendingUrl = () => {
+
+
+
+
+  return `/api/sending/resume`
+}
+
+export const resumeSending = async ( options?: Parameters<typeof customFetch>[1]): Promise<SendingStatus> => {
+
+  return customFetch<SendingStatus>(getResumeSendingUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getResumeSendingMutationKey = () => ['resumeSending'] as const;
+
+export const getResumeSendingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeSending>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resumeSending>>, TError,void, TContext> => {
+
+const mutationKey = getResumeSendingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resumeSending>>, void> = () => {
+
+
+          return  resumeSending(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResumeSendingMutationResult = NonNullable<Awaited<ReturnType<typeof resumeSending>>>
+
+    export type ResumeSendingMutationError = ErrorType<unknown>
+
+
+    export const useResumeSending = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeSending>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resumeSending>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getResumeSendingMutationOptions(options), queryClient);
     }
 
 export const getGetMailboxUrl = () => {

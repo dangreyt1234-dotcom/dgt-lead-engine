@@ -116,7 +116,7 @@ export default function Settings() {
             <p className="font-display text-xl font-bold">Early access</p>
             <p className="text-sm text-muted-foreground">No charges. Billing is {ws.billingEnabled ? "enabled" : "not enabled"} for this workspace.</p>
           </div>
-          <ul className="mt-3 space-y-1 text-sm">{[["Solo", "£19 / mo"], ["Team", "£49 / mo"], ["Agency", "Custom"]].map(([n, p]) => <li key={n} className="flex justify-between border-b border-dashed border-border py-1.5"><span>{n}</span><span className="font-mono text-muted-foreground">{p} · planned</span></li>)}</ul>
+          <ul className="mt-3 space-y-1 text-sm">{[["Solo", "£19 / mo · 1,000 emails"], ["Team", "£49 / mo · 5,000 emails"], ["Agency", "Custom · 15,000 emails"]].map(([n, p]) => <li key={n} className="flex justify-between border-b border-dashed border-border py-1.5"><span>{n}</span><span className="font-mono text-muted-foreground">{p} · planned</span></li>)}</ul>
           <Button className="mt-3 w-full" variant="outline" disabled data-testid="button-upgrade">Upgrade unavailable — illustrative, not billable</Button>
         </Panel>
 

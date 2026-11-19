@@ -144,7 +144,7 @@ export default function Home() {
             <p className="rounded-full border border-accent bg-accent/20 px-3 py-1 font-mono text-[11px] uppercase tracking-wider">Illustrative only · not billable · billing is not enabled</p>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-[1fr_1.2fr_1fr]">
-            {[["Solo", "£19 / mo planned", ["1 workspace", "Up to 500 leads", "CSV import & export"]], ["Team", "£49 / mo planned", ["Owner, editor, viewer roles", "Up to 5,000 leads", "Campaign drafts & audit trail"]], ["Agency", "Talk to us", ["Several client workspaces", "Retention controls", "Owner data portability"]]].map(([n, p, f], i) => (
+            {[["Solo", "£19 / mo planned", ["1 workspace", "Up to 500 leads", "1,000 emails / month", "CSV import & export"]], ["Team", "£49 / mo planned", ["Owner, editor, viewer roles", "Up to 5,000 leads", "5,000 emails / month", "Campaign drafts & audit trail"]], ["Agency", "Talk to us", ["Several client workspaces", "15,000 emails / month", "Retention controls", "Owner data portability"]]].map(([n, p, f], i) => (
               <div key={n as string} className={`rounded-2xl border p-6 ${i === 1 ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>
                 <p className="font-display text-xl font-bold">{n as string}</p>
                 <p className="mt-1 font-mono text-sm opacity-80">{p as string}</p>

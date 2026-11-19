@@ -18,7 +18,7 @@ export interface SourceSearchResult {
   email: string;
   /**
      * @minimum 0
-     * @maximum 100
+     * @maximum 500
      */
   qualityScore: number;
   scoreReasons: string[];

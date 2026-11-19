@@ -270,6 +270,60 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Campaign' }
+  /sending:
+    get:
+      operationId: getSending
+      responses:
+        '200':
+          description: Sending limits, usage and queue
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SendingStatus' }
+    put:
+      operationId: saveSending
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendingConfigInput' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SendingStatus' }
+  /sending/start:
+    post:
+      operationId: startSending
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendingStartInput' }
+      responses:
+        '200':
+          description: Ready drafts approved and queued for slow background sending
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SendingStartResult' }
+  /sending/pause:
+    post:
+      operationId: pauseSending
+      responses:
+        '200':
+          description: Paused
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SendingStatus' }
+  /sending/resume:
+    post:
+      operationId: resumeSending
+      responses:
+        '200':
+          description: Resumed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SendingStatus' }
   /mailbox:
     get:
       operationId: getMailbox
@@ -624,7 +678,7 @@ components:
           minItems: 1
           maxItems: 3
           items: { $ref: '#/components/schemas/LeadSourceKey' }
-        limit: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        limit: { type: integer, minimum: 1, maximum: 500, default: 50 }
         includeWeak: { type: boolean, default: false }
     SourceCitation:
       type: object
@@ -651,7 +705,7 @@ components:
         location: { type: string }
         website: { type: string }
         email: { type: string }
-        qualityScore: { type: integer, minimum: 0, maximum: 100 }
+        qualityScore: { type: integer, minimum: 0, maximum: 500 }
         scoreReasons: { type: array, items: { type: string } }
         sources: { type: array, items: { $ref: '#/components/schemas/SourceCitation' } }
     MarketContext:
@@ -728,6 +782,42 @@ components:
         body: { type: string }
         basis: { type: array, items: { type: string } }
         warnings: { type: array, items: { type: string } }
+    SendingStatus:
+      type: object
+      required: [plan, monthlyLimit, sentMonth, dailyLimit, sentToday, queued, sending, sent, paused, mailboxVerified, missing]
+      properties:
+        plan: { type: string, enum: [solo, team, agency] }
+        monthlyLimit: { type: integer }
+        sentMonth: { type: integer }
+        dailyLimit: { type: integer }
+        sentToday: { type: integer }
+        queued: { type: integer }
+        sending: { type: integer }
+        sent: { type: integer }
+        paused: { type: boolean }
+        mailboxVerified: { type: boolean }
+        missing: { type: array, items: { type: string } }
+    SendingConfigInput:
+      type: object
+      required: [plan, dailyLimit]
+      properties:
+        plan: { type: string, enum: [solo, team, agency] }
+        dailyLimit: { type: integer, minimum: 1, maximum: 500 }
+    SendingStartInput:
+      type: object
+      required: [confirm, includeUnconfirmed]
+      properties:
+        confirm: { type: boolean }
+        includeUnconfirmed: { type: boolean }
+    SendingStartResult:
+      type: object
+      required: [queued, skippedUnconfirmed, skippedOther, skippedPlanLimit, message]
+      properties:
+        queued: { type: integer }
+        skippedUnconfirmed: { type: integer }
+        skippedOther: { type: integer }
+        skippedPlanLimit: { type: integer }
+        message: { type: string }
     MailboxStatus:
       type: object
       required: [configured, verified, codePending]
