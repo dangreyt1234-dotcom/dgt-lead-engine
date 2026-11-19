@@ -19,9 +19,12 @@ export type Found = { candidate: Candidate; email: string; pageUrl: string };
 export type Skips = { alreadyHave: number; noWebsiteOrEmail: number; noEmailPublished: number; failed: number };
 
 // Business types worth emailing when the owner sells to freelancers, studios, agencies, consultants and coaches.
-const CREATIVE_TYPES = ["design", "designer", "studio", "agency", "advertising", "marketing", "web", "digital", "creative", "copywriting", "copywriter", "consulting", "consultant", "coaching", "coach", "photography", "video", "media", "software", "developer", "freelance", "branding"];
-// High-street and hospitality businesses are never a fit for that audience.
-const HIGH_STREET_EXCLUDES = ["hairdresser", "hair", "barber", "beauty", "salon", "nails", "spa", "shop", "store", "cafe", "bar", "pub", "restaurant", "takeaway", "bakery", "florist", "butcher", "gift", "farm"];
+const CREATIVE_TYPES = ["design", "designer", "design agency", "creative agency", "marketing agency", "advertising agency", "digital agency", "advertising_agency", "graphic_design", "web design", "design studio", "creative studio", "branding", "copywriting", "copywriter", "consulting", "consultant", "coaching", "coach", "photography", "video production", "software", "developer", "freelance", "digital", "media"];
+// Earlier versions of the list. Targeting made only of these terms is refreshed; anything the owner edited is kept.
+const OLD_AUTO_TYPES = ["studio", "agency", "advertising", "marketing", "web", "creative", "video", "photography", "branding", "design", "designer", "digital", "media", "software", "developer", "freelance", "copywriting", "copywriter", "consulting", "consultant", "coaching", "coach"];
+// Businesses that are never a fit for that audience (high street, hospitality, recruitment, care, travel, property, fitness, public bodies).
+const HIGH_STREET_EXCLUDES = ["hairdresser", "hair", "barber", "beauty", "salon", "nails", "spa", "shop", "store", "cafe", "bar", "pub", "restaurant", "takeaway", "bakery", "florist", "butcher", "gift", "farm",
+  "recruitment", "recruiter", "staffing", "employment", "care", "nursing", "travel", "letting", "lettings", "estate", "property", "pilates", "yoga", "fitness", "gym", "dance", "bureau", "advice", "council", "parking", "charity", "church", "school", "college", "hotel", "insurance", "mortgage", "bank", "solicitors", "dental", "dentist", "surgery", "pharmacy", "garage"];
 
 /** Makes sure targeting exists and is confirmed, without discarding anything the owner already chose. */
 export function prepareTargeting(doc: Document) {
@@ -33,7 +36,8 @@ export function prepareTargeting(doc: Document) {
     doc.analysis = { ...fresh, companyTypes: doc.analysis.companyTypes ?? [], excludeTerms: doc.analysis.excludeTerms ?? [] };
   }
   const text = `${doc.profile.description} ${doc.profile.services} ${doc.profile.icp}`.toLowerCase();
-  if (!(doc.analysis.companyTypes ?? []).length && /freelanc|agenc|studio|consult|coach|copywrit|designer/.test(text)) {
+  const current = doc.analysis.companyTypes ?? [];
+  if ((!current.length || current.every(t => OLD_AUTO_TYPES.includes(t) || CREATIVE_TYPES.includes(t))) && /freelanc|agenc|studio|consult|coach|copywrit|designer/.test(text)) {
     doc.analysis.companyTypes = CREATIVE_TYPES;
     doc.analysis.excludeTerms = [...new Set([...(doc.analysis.excludeTerms ?? []), ...HIGH_STREET_EXCLUDES.filter(t => !new RegExp(`\\b${t}`).test(text))])];
   }

@@ -58,6 +58,16 @@ test("prepareTargeting sets creative-business types and excludes high-street sho
   const doc = emptyDocument();
   doc.profile = { ...doc.profile, name: "DGT", description: "Templates for freelancers", services: "Scope and change request templates", icp: "Freelancers, small agencies, consultants and coaches" };
   prepareTargeting(doc);
-  assert.ok(doc.analysis.companyTypes?.includes("studio"));
+  assert.ok(doc.analysis.companyTypes?.includes("design agency") && !doc.analysis.companyTypes.includes("agency"));
   assert.ok(doc.analysis.excludeTerms?.includes("hair") && doc.analysis.excludeTerms?.includes("shop"));
+});
+
+test("an older saved Autopilot type list is refreshed, and recruitment, travel and lettings agencies are excluded", () => {
+  const doc = emptyDocument();
+  doc.profile = { ...doc.profile, name: "DGT", description: "Templates for freelancers", services: "Scope templates", icp: "Freelancers, small agencies" };
+  doc.analysis.industries = ["Professional services"];
+  doc.analysis.companyTypes = ["studio", "agency", "design"];
+  prepareTargeting(doc);
+  assert.ok(!doc.analysis.companyTypes?.includes("agency"));
+  for (const t of ["recruitment", "travel", "letting", "pilates"]) assert.ok(doc.analysis.excludeTerms?.includes(t), t);
 });
